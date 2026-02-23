@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dreams, Agency, and the Strategy of Becoming</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Sora:wght@500;600;700;800&amp;display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-a: #f4f7ff;
+      --bg-b: #edf2ff;
+      --ink: #0f1731;
+      --ink-soft: #37476c;
+      --lavender: #aab9ff;
+      --coral: #ffbaa6;
+      --mint: #abf4e3;
+      --sky: #a8dcff;
+      --gold: #ffe3ad;
+      --glass-bg: rgba(255, 255, 255, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.8);
+      --glass-shadow: 0 10px 48px rgba(24, 48, 111, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --jump-pane-width: min(430px, 36vw);
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 16% 18%, #fbfcff 0%, transparent 48%),
+                  radial-gradient(circle at 84% 82%, #eff5ff 0%, transparent 56%),
+                  linear-gradient(142deg, var(--bg-a), var(--bg-b));
+      color: var(--ink);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      user-select: none;
+    }
+
+    #deck {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      transition: right 320ms var(--ease);
+    }
+
+    body.jump-open #deck {
+      right: var(--jump-pane-width);
+    }
+
+    #deck::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(168, 220, 255, 0.28), rgba(173, 191, 255, 0.18) 24%, rgba(168, 220, 255, 0) 58%),
+        conic-gradient(from 30deg at 50% 50%, rgba(168, 220, 255, 0.18), rgba(170, 185, 255, 0.14), rgba(255, 226, 173, 0.12), rgba(168, 220, 255, 0.18));
+      animation: deckGlow 28s linear infinite;
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    #deck::after {
+      content: "";
+      position: absolute;
+      width: min(78vw, 1200px);
+      height: min(78vw, 1200px);
+      left: -26%;
+      top: 20%;
+      background: radial-gradient(circle at 50% 50%, rgba(16, 43, 106, 0.24), rgba(16, 43, 106, 0) 68%);
+      filter: blur(124px);
+      pointer-events: none;
+      z-index: 0;
+      animation: deckPulse 32s ease-in-out infinite alternate;
+      opacity: 0.8;
+    }
+
+    .ambient-layer {
+      position: absolute;
+      inset: -14%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(130px);
+      mix-blend-mode: screen;
+      opacity: 0.2;
+      will-change: transform, opacity;
+      animation: ambientFloatA var(--duration, 38s) ease-in-out infinite alternate;
+    }
+
+    .ambient-orb.a {
+      width: clamp(380px, 40vw, 760px);
+      height: clamp(380px, 40vw, 760px);
+      left: -12%;
+      top: -8%;
+      background: radial-gradient(circle at 36% 34%, rgba(160, 216, 255, 0.64), rgba(36, 78, 162, 0.42) 42%, rgba(17, 42, 96, 0) 76%);
+      --duration: 44s;
+    }
+
+    .ambient-orb.b {
+      width: clamp(320px, 34vw, 620px);
+      height: clamp(320px, 34vw, 620px);
+      right: -10%;
+      bottom: -20%;
+      background: radial-gradient(circle at 46% 40%, rgba(186, 173, 255, 0.58), rgba(47, 70, 138, 0.36) 48%, rgba(17, 42, 96, 0) 78%);
+      animation-name: ambientFloatB;
+      --duration: 36s;
+    }
+
+    .ambient-orb.c {
+      width: clamp(260px, 28vw, 520px);
+      height: clamp(260px, 28vw, 520px);
+      left: 40%;
+      top: -18%;
+      background: radial-gradient(circle at 50% 44%, rgba(170, 252, 232, 0.44), rgba(69, 119, 186, 0.26) 46%, rgba(16, 46, 104, 0) 80%);
+      animation-name: ambientFloatC;
+      --duration: 40s;
+      opacity: 0.17;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: clamp(26px, 4vw, 56px);
+      background: radial-gradient(circle at 12% 15%, rgba(255, 255, 255, 0.9), transparent 42%),
+                  radial-gradient(circle at 86% 88%, rgba(198, 220, 255, 0.2), transparent 48%),
+                  linear-gradient(140deg, var(--bg-a), var(--bg-b));
+      opacity: 0;
+      transform: translateY(24px);
+      pointer-events: none;
+      overflow: hidden;
+      filter: blur(0);
+      transition: opacity 500ms var(--ease), transform 500ms var(--ease), filter 500ms var(--ease);
+      z-index: 1;
+    }
+
+    .slide::before,
+    .slide::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: 0;
+      mix-blend-mode: multiply;
+    }
+
+    .slide::before {
+      width: clamp(280px, 36vw, 620px);
+      height: clamp(280px, 36vw, 620px);
+      left: -10%;
+      bottom: -22%;
+      background: rgba(26, 58, 126, 0.13);
+      animation: navyFloatA 34s ease-in-out infinite alternate;
+    }
+
+    .slide::after {
+      width: clamp(250px, 28vw, 520px);
+      height: clamp(250px, 28vw, 520px);
+      right: -12%;
+      top: -20%;
+      background: rgba(17, 46, 102, 0.1);
+      animation: navyFloatB 30s ease-in-out infinite alternate;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      z-index: 2;
+    }
+
+    .slide.slide-exit {
+      transform: scale(0.97);
+      opacity: 0;
+      filter: blur(4px);
+      z-index: 3;
+    }
+
+    .slide.slide-enter {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+
+    .slide.slide-enter-active {
+      transform: translateY(0);
+      opacity: 1;
+      transition: all 500ms var(--ease);
+      z-index: 2;
+    }
+
+    .slide.dark {
+      background: #0d0d14;
+      color: #fff;
+    }
+
+    .slide.dark::before,
+    .slide.dark::after {
+      background: rgba(80, 117, 205, 0.2);
+    }
+
+    .slide.section-header {
+      background: radial-gradient(circle at 20% 25%, rgba(170, 185, 255, 0.24), transparent 52%),
+                  radial-gradient(circle at 80% 80%, rgba(168, 220, 255, 0.2), transparent 50%),
+                  linear-gradient(145deg, #f7faff, #edf3ff);
+    }
+
+    .slide.dark.section-header {
+      background: #0d0d14;
+    }
+
+    .orb {
+      position: absolute;
+      width: var(--size, 380px);
+      height: var(--size, 380px);
+      left: var(--x, 10%);
+      top: var(--y, 10%);
+      background: var(--color, #c4b5ff);
+      border-radius: 50%;
+      --orb-alpha: var(--opacity, 0.16);
+      opacity: var(--orb-alpha);
+      filter: blur(var(--blur, 110px)) saturate(1.04);
+      animation:
+        float var(--duration, 30s) ease-in-out infinite alternate,
+        orbPulse var(--pulse, 15s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s), 0s;
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      will-change: transform, opacity, filter;
+      transition: transform 240ms ease-out;
+    }
+
+    .slide.dark .orb {
+      --orb-alpha: var(--dark-opacity, 0.23);
+    }
+
+    @keyframes float {
+      0% {
+        transform: translate3d(var(--mxp, 0px), calc(var(--myp, 0px) - 18px), 0) scale(1);
+      }
+      100% {
+        transform: translate3d(calc(var(--mxp, 0px) + 10px), calc(var(--myp, 0px) + 18px), 0) scale(1.04);
+      }
+    }
+
+    @keyframes orbPulse {
+      0%, 100% {
+        opacity: var(--orb-alpha);
+        filter: blur(var(--blur, 110px)) saturate(1.02);
+      }
+      50% {
+        opacity: calc(var(--orb-alpha) + 0.05);
+        filter: blur(calc(var(--blur, 110px) - 10px)) saturate(1.16);
+      }
+    }
+
+    @keyframes navyFloatA {
+      0% {
+        transform: translate3d(-10px, -14px, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(18px, 16px, 0) scale(1.08);
+      }
+    }
+
+    @keyframes navyFloatB {
+      0% {
+        transform: translate3d(12px, -16px, 0) scale(1);
+      }
+      100% {
+        transform: translate3d(-16px, 14px, 0) scale(1.06);
+      }
+    }
+
+    @keyframes deckGlow {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+      50% {
+        transform: rotate(180deg) scale(1.05);
+      }
+      100% {
+        transform: rotate(360deg) scale(1);
+      }
+    }
+
+    @keyframes deckPulse {
+      0% {
+        transform: translate3d(-14px, -18px, 0) scale(0.98);
+      }
+      100% {
+        transform: translate3d(18px, 18px, 0) scale(1.08);
+      }
+    }
+
+    @keyframes ambientFloatA {
+      0% {
+        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 24px), 0) scale(1);
+      }
+      100% {
+        transform: translate3d(calc(var(--amx, 0px) + 26px), calc(var(--amy, 0px) + 22px), 0) scale(1.09);
+      }
+    }
+
+    @keyframes ambientFloatB {
+      0% {
+        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 18px), 0) scale(1);
+      }
+      100% {
+        transform: translate3d(calc(var(--amx, 0px) - 22px), calc(var(--amy, 0px) + 20px), 0) scale(1.07);
+      }
+    }
+
+    @keyframes ambientFloatC {
+      0% {
+        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 14px), 0) scale(1);
+      }
+      100% {
+        transform: translate3d(calc(var(--amx, 0px) + 18px), calc(var(--amy, 0px) + 16px), 0) scale(1.06);
+      }
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      width: min(1240px, 94vw);
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2vh, 24px);
+    }
+
+    .centered {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .top-left {
+      justify-content: flex-start;
+      align-items: flex-start;
+    }
+
+    .bottom-left {
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: left;
+      padding-bottom: clamp(12px, 2vw, 36px);
+    }
+
+    .glass-card,
+    .glass-pill,
+    .legend-card,
+    #counter {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      color: inherit;
+    }
+
+    .glass-card {
+      border-radius: 20px;
+      padding: clamp(20px, 2.8vw, 36px);
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: transform 320ms ease, box-shadow 320ms ease, border-color 320ms ease, background 320ms ease;
+      transform-style: preserve-3d;
+      will-change: transform, box-shadow;
+    }
+
+    .glass-card::after {
+      content: "";
+      position: absolute;
+      inset: -110% -45%;
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0) 20%, rgba(255, 255, 255, 0.55) 45%, rgba(255, 255, 255, 0) 70%);
+      transform: translateX(-40%) rotate(16deg);
+      animation: sheen 11s ease-in-out infinite;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-card:hover {
+      transform: perspective(1000px) translateY(-6px) scale(1.01) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 16px 56px rgba(29, 57, 128, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .glass-card:active {
+      transform: perspective(1000px) translateY(-2px) scale(1.004);
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(19, 42, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease, background 220ms ease;
+      will-change: transform, box-shadow;
+    }
+
+    .glass-pill:hover {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 28px rgba(36, 68, 142, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+
+    .thread-pill {
+      align-self: flex-start;
+      font-size: 11px;
+      padding: 10px 14px;
+      letter-spacing: 0.1em;
+      color: #2f4f86;
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    @keyframes sheen {
+      0%, 22% {
+        transform: translateX(-52%) rotate(16deg);
+        opacity: 0;
+      }
+      32% {
+        opacity: 0.55;
+      }
+      48% {
+        transform: translateX(38%) rotate(16deg);
+        opacity: 0;
+      }
+      100% {
+        transform: translateX(40%) rotate(16deg);
+        opacity: 0;
+      }
+    }
+
+    .pill-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .rule-card {
+      min-height: 180px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 32px,
+        rgba(120, 100, 170, 0.18) 32px,
+        rgba(120, 100, 170, 0.18) 33px
+      );
+    }
+
+    .display {
+      font-size: clamp(56px, 8vw, 96px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.02;
+      margin: 0;
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .display-md {
+      font-size: clamp(46px, 6vw, 74px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.06;
+      margin: 0;
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .kicker {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #4d6494;
+    }
+
+    .dark .kicker {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .body,
+    .body li {
+      margin: 0;
+      font-size: clamp(18px, 2vw, 20px);
+      line-height: 1.65;
+      color: var(--ink-soft);
+      font-weight: 400;
+    }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 1.2em;
+      display: grid;
+      gap: 8px;
+      font-size: clamp(17px, 1.8vw, 20px);
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+
+    .bullet-list li {
+      margin: 0;
+    }
+
+    .dark .bullet-list {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .dark .body,
+    .dark .body li {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .small {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #4f6592;
+    }
+
+    .dark .small {
+      color: rgba(255, 255, 255, 0.73);
+    }
+
+    .pull-quote {
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+      font-style: normal;
+      font-weight: 600;
+      font-size: clamp(44px, 6vw, 64px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .serif {
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    .context-copy {
+      margin: 0;
+      font-size: clamp(16px, 1.8vw, 21px);
+      line-height: 1.62;
+      color: #334876;
+      max-width: 980px;
+    }
+
+    .dark .context-copy {
+      color: rgba(236, 242, 255, 0.84);
+    }
+
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(16px, 2vw, 28px);
+      align-items: stretch;
+    }
+
+    .split-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(14px, 1.8vw, 22px);
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(14px, 2vw, 24px);
+      align-items: stretch;
+    }
+
+    .h-flow {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .h-flow .glass-card {
+      flex: 1 1 220px;
+      min-width: 220px;
+    }
+
+    .connector {
+      width: 120px;
+      min-height: 1px;
+      display: grid;
+      place-items: center;
+      color: #6478ae;
+    }
+
+    .stats {
+      display: grid;
+      gap: 22px;
+      align-content: center;
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: clamp(48px, 7vw, 88px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+    }
+
+    .stat-item span {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #4f6592;
+    }
+
+    .dark .stat-item span {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .scattered {
+      position: relative;
+      height: clamp(380px, 54vh, 560px);
+      margin-top: 10px;
+    }
+
+    .scattered .glass-pill {
+      position: absolute;
+      font-size: 15px;
+      padding: 14px 20px;
+      letter-spacing: 0.08em;
+    }
+
+    .timeline-line {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(168, 220, 255, 0.82), rgba(255, 217, 160, 0.95));
+      margin: 38px 0 18px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border: 2px solid rgba(146, 123, 216, 0.7);
+      box-shadow: 0 0 0 8px rgba(184, 169, 255, 0.16);
+    }
+
+    .timeline-dot.gold {
+      border-color: rgba(255, 176, 90, 0.8);
+      box-shadow: 0 0 0 10px rgba(255, 217, 160, 0.25);
+    }
+
+    .timeline-labels {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      font-size: 14px;
+      color: #4f6592;
+      font-weight: 600;
+    }
+
+    .timeline-labels .right {
+      text-align: right;
+    }
+
+    .section-pill {
+      align-self: flex-start;
+      margin-top: 8px;
+    }
+
+    .section-svg {
+      position: absolute;
+      right: 2%;
+      bottom: 8%;
+      width: min(500px, 48vw);
+      opacity: 0.55;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .warm-card {
+      background: rgba(255, 210, 170, 0.3);
+      border-color: rgba(255, 241, 220, 0.95);
+      box-shadow: 0 8px 40px rgba(255, 173, 128, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .slide.activity .glass-card,
+    .slide.activity .glass-pill {
+      background: rgba(255, 210, 170, 0.3);
+      border-color: rgba(255, 241, 220, 0.95);
+      box-shadow: 0 8px 40px rgba(255, 173, 128, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    .quote-minimal {
+      text-align: center;
+      width: min(860px, 86vw);
+      margin: auto;
+    }
+
+    .quote-minimal .pull-quote {
+      font-size: clamp(58px, 8vw, 88px);
+    }
+
+    .venn-wrap,
+    .funnel-wrap,
+    .curve-wrap,
+    .map-wrap {
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .venn-wrap svg,
+    .funnel-wrap svg,
+    .curve-wrap svg,
+    .map-wrap svg {
+      width: min(900px, 86vw);
+      height: auto;
+    }
+
+    .blank-chain {
+      display: grid;
+      gap: 14px;
+    }
+
+    .chain-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 260px) 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .chain-link {
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 13px;
+      padding: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 24px rgba(160, 145, 220, 0.16);
+    }
+
+    .slide.activity .chain-link {
+      background: rgba(255, 217, 165, 0.46);
+      border-color: rgba(255, 241, 220, 0.95);
+      box-shadow: 0 8px 26px rgba(255, 170, 122, 0.19);
+    }
+
+    .takeaway-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .takeaway-num {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 10px 36px rgba(175, 160, 235, 0.16);
+    }
+
+    #counter {
+      position: fixed;
+      right: clamp(16px, 2vw, 28px);
+      bottom: clamp(14px, 2vw, 24px);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      z-index: 40;
+      color: #2b375e;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: right 320ms var(--ease), transform 240ms ease, box-shadow 240ms ease;
+      will-change: transform, box-shadow;
+    }
+
+    #counter:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 34px rgba(31, 61, 136, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    body.jump-open #counter {
+      right: calc(var(--jump-pane-width) + clamp(12px, 1.6vw, 20px));
+    }
+
+    #notesDrawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 56vh;
+      transform: translateY(100%);
+      transition: transform 420ms var(--ease);
+      z-index: 45;
+      background: rgba(244, 249, 255, 0.95);
+      border-top: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 -20px 60px rgba(40, 64, 126, 0.17);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+
+    #notesDrawer.open {
+      transform: translateY(0);
+    }
+
+    .notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px clamp(18px, 3vw, 36px);
+      border-bottom: 1px solid rgba(120, 150, 210, 0.32);
+      color: #1d2a4d;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    #notesText {
+      margin: 0;
+      padding: 18px clamp(18px, 2.8vw, 34px) 28px;
+      overflow-y: auto;
+      font-size: 16px;
+      line-height: 1.58;
+      color: #1f2b4e;
+      white-space: pre-wrap;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    #helpModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 24, 53, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease;
+      z-index: 50;
+    }
+
+    #helpModal.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #jumpPanel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--jump-pane-width);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(100%);
+      transition: transform 320ms var(--ease), opacity 240ms ease;
+      z-index: 52;
+    }
+
+    #jumpPanel.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0);
+    }
+
+    .jump-card {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      border-radius: 20px 0 0 20px;
+      padding: clamp(18px, 2.6vw, 28px);
+      color: #1f2b4f;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 12px;
+      overflow: hidden;
+      border-right: 0;
+      box-shadow: -18px 0 42px rgba(24, 48, 111, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .jump-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .jump-head h3 {
+      margin: 0;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-family: "Sora", "Plus Jakarta Sans", sans-serif;
+    }
+
+    .jump-close {
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.76);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #2f4d82;
+      cursor: pointer;
+    }
+
+    .jump-hint {
+      margin: 0;
+      font-size: 14px;
+      color: #4f6694;
+      line-height: 1.5;
+    }
+
+    .jump-list {
+      overflow-y: auto;
+      display: grid;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .jump-item {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      background: rgba(255, 255, 255, 0.66);
+      box-shadow: 0 8px 24px rgba(41, 69, 140, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 72px 1fr;
+      gap: 12px;
+      align-items: center;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease, background 180ms ease;
+      color: #1f3055;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    .jump-item:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 12px 30px rgba(41, 69, 140, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      border-color: rgba(193, 208, 255, 0.92);
+    }
+
+    .jump-item.active {
+      background: rgba(232, 241, 255, 0.9);
+      border-color: rgba(157, 186, 255, 0.95);
+      box-shadow: 0 12px 34px rgba(63, 105, 195, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+    }
+
+    .jump-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.9);
+      color: #305188;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+    }
+
+    .jump-title {
+      font-size: 15px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: #24385f;
+      text-wrap: balance;
+    }
+
+    .legend-card {
+      width: min(620px, 88vw);
+      border-radius: 24px;
+      padding: clamp(24px, 3vw, 34px);
+      color: #1f2b4f;
+    }
+
+    .legend-card h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .legend-card ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      font-size: 17px;
+      line-height: 1.45;
+    }
+
+    .legend-card li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(147, 134, 194, 0.2);
+      padding-bottom: 8px;
+    }
+
+    .legend-card strong {
+      font-weight: 700;
+      color: #335286;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-size: 12px;
+      min-width: 120px;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 500ms ease, transform 500ms ease;
+      transition-delay: 0ms;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .qa-cue {
+      cursor: pointer;
+      animation: cuePulse 2.9s ease-in-out infinite;
+    }
+
+    @keyframes cuePulse {
+      0%, 100% {
+        box-shadow: 0 8px 20px rgba(19, 42, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      }
+      50% {
+        box-shadow: 0 12px 32px rgba(55, 91, 180, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+      }
+    }
+
+    .qa-hidden {
+      opacity: 0;
+      transform: translateY(14px) scale(0.995);
+      max-height: 0;
+      overflow: hidden;
+      margin-top: 0;
+      pointer-events: none;
+      transition: opacity 260ms ease, transform 260ms ease, max-height 420ms ease, margin-top 260ms ease;
+    }
+
+    .slide.show-answers .qa-hidden {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      max-height: 1800px;
+      margin-top: 12px;
+      pointer-events: auto;
+    }
+
+    .speaker-note {
+      display: none;
+    }
+
+    .label-line {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .arrow-note {
+      text-align: center;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5d72a4;
+    }
+
+    .dark .arrow-note {
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .no-select {
+      user-select: text;
+    }
+
+    @media (max-width: 1080px) {
+      :root {
+        --jump-pane-width: min(390px, 40vw);
+      }
+
+      .split-2,
+      .split-3,
+      .grid-2x2 {
+        grid-template-columns: 1fr;
+      }
+
+      .connector {
+        width: 100%;
+        transform: rotate(90deg);
+      }
+
+      .scattered {
+        height: 440px;
+      }
+    }
+
+    @media (max-width: 820px) {
+      :root {
+        --jump-pane-width: min(340px, 74vw);
+      }
+
+      .slide {
+        padding: 16px 14px 80px;
+        overflow-y: auto;
+      }
+
+      .display {
+        font-size: clamp(40px, 10vw, 72px);
+      }
+
+      .display-md {
+        font-size: clamp(34px, 8vw, 58px);
+      }
+
+      .pull-quote {
+        font-size: clamp(34px, 8.2vw, 52px);
+      }
+
+      .body,
+      .body li {
+        font-size: clamp(14px, 4vw, 16px);
+        line-height: 1.58;
+      }
+
+      .glass-card {
+        border-radius: 18px;
+        padding: 18px;
+      }
+
+      .glass-pill {
+        font-size: 11px;
+        padding: 10px 14px;
+      }
+
+      .stat-item strong {
+        font-size: clamp(40px, 12vw, 66px);
+      }
+
+      .timeline-labels {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .timeline-labels .right {
+        text-align: left;
+      }
+
+      .chain-row {
+        grid-template-columns: 1fr;
+      }
+
+      .takeaway-num {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        font-size: 22px;
+      }
+
+      #counter {
+        font-size: 11px;
+        letter-spacing: 0.1em;
+      }
+
+      #notesText {
+        font-size: 15px;
+        line-height: 1.52;
+      }
+
+      #notesDrawer {
+        height: 62vh;
+      }
+
+      .jump-card {
+        border-radius: 16px 0 0 16px;
+        padding: 16px;
+      }
+
+      .jump-item {
+        grid-template-columns: 64px 1fr;
+        padding: 10px 12px;
+      }
+
+      .jump-title {
+        font-size: 14px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb,
+      .ambient-orb,
+      .qa-cue,
+      #deck::before,
+      #deck::after,
+      .glass-card::after {
+        animation: none !important;
+      }
+
+      .glass-card,
+      .glass-pill,
+      #counter,
+      .jump-item {
+        transition: none !important;
+      }
+
+      .glass-card:hover,
+      .glass-card:active,
+      .glass-pill:hover,
+      #counter:hover,
+      .jump-item:hover {
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="deck">
+    <div class="ambient-layer" aria-hidden="true">
+      <div class="ambient-orb a"></div>
+      <div class="ambient-orb b"></div>
+      <div class="ambient-orb c"></div>
+    </div>
+    <section class="slide dark cinematic active" data-slide="1">
+      <div class="orb" style="--size:560px; --x:-14%; --y:65%; --color:#c4b5ff; --opacity:0.26; --blur:130px; --duration:31s; --dark-opacity:0.27;"></div>
+      <div class="content centered">
+        <p class="pull-quote reveal">You are at maximum optionality right now.</p>
+      </div>
+      <div class="speaker-note">I'm going to ask you to just sit with that for a second. [pause 5 full seconds] Not as a motivational thing - I mean it structurally. You have fewer obligations, fewer locked-in decisions, and more time than you will have at almost any other point in your career. The question isn't whether you have the potential. The question is whether you're using it intentionally. That's what this talk is about.</div>
+    </section>
+
+    <section class="slide" data-slide="2">
+      <div class="orb" style="--size:420px; --x:74%; --y:-12%; --color:#a8dcff; --opacity:0.16; --blur:112px; --duration:29s;"></div>
+      <div class="orb" style="--size:360px; --x:-8%; --y:62%; --color:#c4b5ff; --opacity:0.14; --blur:102px; --duration:34s;"></div>
+      <div class="content centered" style="max-width:900px;">
+        <p class="glass-pill reveal">Opening Poll</p>
+        <h1 class="display-md reveal">Who are you right now?</h1>
+        <div class="glass-card reveal" style="width:min(760px, 90vw);">
+          <div class="pill-wrap" style="display:grid; gap:12px;">
+            <div class="glass-pill" style="font-size:16px; padding:16px 20px; justify-content:flex-start;">🎯 I know exactly what I want</div>
+            <div class="glass-pill" style="font-size:16px; padding:16px 20px; justify-content:flex-start;">🌀 I'm figuring it out</div>
+            <div class="glass-pill" style="font-size:16px; padding:16px 20px; justify-content:flex-start;">🎭 I'm pretending to know</div>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">Genuinely, raise your hand or just make a note mentally. All three are valid. I've been all three at different points. The most common one in a room like this, honestly, is the third one - pretending to know because it feels safer than admitting you don't. I'm going to make space for all of you today, but I especially want the people in that third category to feel like this talk is for them.</div>
+    </section>
+
+    <section class="slide" data-slide="3">
+      <div class="orb" style="--size:520px; --x:76%; --y:58%; --color:#ffb8a8; --opacity:0.15; --blur:126px; --duration:28s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h1 class="display reveal" style="text-wrap:balance;">This is not a motivational talk.</h1>
+        <p class="body reveal" style="font-size:clamp(24px, 3vw, 38px); color:#2f426f;">It's a strategy session.</p>
+        <p class="context-copy reveal">You should leave with one practical change you can apply this semester.</p>
+      </div>
+      <div class="speaker-note">I want to set that expectation clearly. I'm not here to hype you up and send you out feeling good but doing nothing differently. I want you to leave with a framework, a few honest moments, and maybe one or two things you're going to do differently this semester. The bar is low - one thing. Let's see if we can clear it.</div>
+    </section>
+
+    <section class="slide" data-slide="4">
+      <div class="orb" style="--size:420px; --x:-8%; --y:0%; --color:#aafce8; --opacity:0.15; --blur:98px; --duration:32s;"></div>
+      <div class="orb" style="--size:510px; --x:72%; --y:60%; --color:#ffb8a8; --opacity:0.14; --blur:124px; --duration:27s;"></div>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Thread: Dream → Decision → Design → Compound</span>
+        <p class="kicker reveal">Our Goal</p>
+        <h2 class="display-md reveal" style="max-width:980px;">This class is about you, not just assignments.</h2>
+        <p class="context-copy reveal">You will get dedicated quiet time to think about your goals, plus discussion time with people beside you. Use it intentionally.</p>
+        <div class="split-2 reveal">
+          <div class="glass-card">
+            <p class="kicker">What this session prioritizes</p>
+            <ul class="bullet-list">
+              <li>🎯 Clarifying what you actually want</li>
+              <li>🧱 Building skills you can use immediately</li>
+              <li>🗺️ Expanding your awareness of opportunities</li>
+            </ul>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">How we will run it</p>
+            <ul class="bullet-list">
+              <li>✍️ Short writing moments for private reflection</li>
+              <li>🗣️ Partner discussion for fast perspective</li>
+              <li>⏸️ Silence on purpose so you can think clearly</li>
+            </ul>
+          </div>
+        </div>
+        <div class="glass-card reveal">
+          <p class="body">You do not need perfect answers today. You need better questions and a few stronger decisions.</p>
+        </div>
+      </div>
+      <div class="speaker-note">Before we get into my story, I want to set a contract for this room. This session is not for passive listening. It is for your decisions. I'll pause for reflection and partner discussion throughout because those moments are where the most useful thinking happens. Use this as dedicated time to think about your own direction, not just mine.</div>
+    </section>
+
+	    <section class="slide" data-slide="5">
+	      <div class="orb" style="--size:440px; --x:70%; --y:-10%; --color:#c4b5ff; --opacity:0.16; --blur:118px; --duration:33s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <span class="glass-pill thread-pill reveal">Question First</span>
+	        <p class="kicker reveal">Quick Room Check</p>
+	        <h2 class="display-md reveal">What does agency mean?</h2>
+	        <p class="context-copy reveal">Press <strong>H</strong> to reveal the framework.</p>
+	        <!-- <span class="glass-pill qa-cue reveal">🙋 Ask first • Press H to reveal</span> -->
+	        <!-- <div class="glass-card reveal">
+	          <p class="kicker">Good answers you might hear</p>
+	          <ul class="bullet-list">
+	            <li>“Owning your choices”</li>
+	            <li>“Not waiting around”</li>
+	            <li>“Doing something with what you have”</li>
+	          </ul>
+	        </div> -->
+	        <div class="glass-card qa-hidden">
+	          <p class="kicker">Working definition for today</p>
+	          <ul class="bullet-list">
+	            <li>✅ Acting before certainty appears</li>
+	            <li>✅ Creating options instead of waiting for permission</li>
+	            <li>✅ Choosing with criteria, not fear</li>
+	          </ul>
+	        </div>
+	        <div class="glass-card qa-hidden">
+	          <p class="body">You can’t control every outcome. You can control preparation, outreach volume, and follow-through. That is enough to change your direction.</p>
+	        </div>
+	      </div>
+	      <div class="speaker-note">We're going to use the word agency all talk, so let's define it clearly together first. Ask the room for short answers, then reveal the framework. Agency doesn't mean controlling everything. It means behaving like your actions still matter under uncertainty. You can choose your effort, your preparation, your applications, and your follow-up. Those levers compound over time.</div>
+	    </section>
+
+    <section class="slide" data-slide="6">
+      <div class="orb" style="--size:520px; --x:-6%; --y:48%; --color:#c4b5ff; --opacity:0.2; --blur:124px; --duration:30s;"></div>
+      <div class="orb" style="--size:460px; --x:72%; --y:-14%; --color:#ffb8a8; --opacity:0.2; --blur:104px; --duration:35s;"></div>
+      <svg class="section-svg" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" fill="none">
+        <path d="M26 260C108 130 206 62 343 70C451 76 539 130 578 195" stroke="#B8A9FF" stroke-width="3" stroke-linecap="round" />
+        <path d="M84 286C180 176 268 148 360 156C452 162 531 210 560 248" stroke="#FFB5A0" stroke-width="2" stroke-linecap="round" stroke-dasharray="8 10" />
+      </svg>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Thread: Dream → Decision → Design → Compound</span>
+        <p class="kicker reveal">Course Value</p>
+        <h2 class="display-md reveal">How this class can actually change your options</h2>
+        <div class="h-flow reveal" style="align-items:center; flex-wrap:wrap;">
+          <div class="glass-card" style="flex:1;">
+            <p class="kicker">In class</p>
+            <ul class="bullet-list">
+              <li>📝 Business reports</li>
+              <li>🧠 Structured arguments</li>
+              <li>🎤 Presentations</li>
+            </ul>
+          </div>
+          <div class="connector arrow-note" aria-hidden="true">
+            <svg width="120" height="34" viewBox="0 0 120 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M2 17H114" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M100 5L114 17L100 29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="glass-card warm-card" style="flex:1;">
+            <p class="kicker">Outside class</p>
+            <ul class="bullet-list">
+              <li>🚪 Better access to opportunities</li>
+              <li>🧲 Stronger first impressions</li>
+              <li>♻️ Skills you can reuse everywhere</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pill-wrap reveal" style="justify-content:center; max-width:1100px;">
+          <span class="glass-pill">🌱 Early decisions</span>
+          <span class="glass-pill">⚡ Communication leverage</span>
+          <span class="glass-pill">💥 Preparation mistakes</span>
+          <span class="glass-pill">🧠 System strategy</span>
+          <span class="glass-pill">🌍 Optionality design</span>
+        </div>
+      </div>
+      <div class="speaker-note">Before we go into my timeline, this is the lens I want you to hold: these class skills are leverage tools. If you practice them intentionally, they create options earlier than you think. Now I'll show you how this played out in my own path.</div>
+    </section>
+
+    <section class="slide" data-slide="7">
+      <div class="orb" style="--size:380px; --x:74%; --y:58%; --color:#a8dcff; --opacity:0.15; --blur:100px; --duration:31s;"></div>
+      <div class="orb" style="--size:500px; --x:-12%; --y:0%; --color:#aafce8; --opacity:0.13; --blur:120px; --duration:26s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal" style="max-width:980px;">9th grade. Most people were picking classes based on what was easy.</h2>
+        <p class="context-copy reveal">I was reverse-engineering: choosinh based on where I wanted to end up later. 🧭</p>
+        <div class="split-3 reveal">
+          <div class="glass-card"><p class="body">📚 Picking electives based on university majors</p></div>
+          <div class="glass-card"><p class="body">📺 Watching Shark Tank religiously</p></div>
+          <div class="glass-card"><p class="body">🎯 Mapping backwards from where I wanted to end up</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">In 9th grade I was doing something I didn't really have a name for at the time. I was reverse-engineering. I wanted to end up in business - I didn't know exactly what that meant, but I knew enough to start making choices that pointed in that direction. I was picking electives based on what would look good for university applications in business programs. I was watching Shark Tank not as entertainment but almost like research - how do these people talk about what they built? What makes a pitch land? I was 14 and I didn't know the word "strategy" yet, but that's what I was doing.</div>
+    </section>
+
+    <section class="slide" data-slide="8">
+      <div class="orb" style="--size:480px; --x:-14%; --y:58%; --color:#ffb8a8; --opacity:0.16; --blur:120px; --duration:28s;"></div>
+      <div class="orb" style="--size:430px; --x:68%; --y:-12%; --color:#ffd9a0; --opacity:0.17; --blur:112px; --duration:34s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">BUCS was my top choice, but I acted like it wasn't.</h2>
+        <p class="context-copy reveal">Pretending not to care felt safer than admitting I wanted it badly.</p>
+        <div class="split-2 reveal">
+          <div class="glass-card" style="display:grid; place-items:center; text-align:center;">
+            <span class="glass-pill" style="font-size:14px;">Didn't care 🙄</span>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">Internal Truth</p>
+            <p class="body" style="font-size:clamp(26px, 4vw, 40px); line-height:1.3; color:#324b79;">Wanted it badly 🔥</p>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">There was this program - BUCS - that I wanted to get into. And I told myself and everyone around me that I didn't really care about it. "Oh, if I get in, great, if not, whatever." That was a lie. I cared deeply. But I'd built this little protective wall around it because if I admitted I wanted it and didn't get in, that would really hurt. So instead I pre-rejected myself. I didn't let myself want it fully. Has anyone ever done that? Said "I probably won't get it anyway" before you even applied?</div>
+    </section>
+
+
+    <section class="slide" data-slide="9">
+      <div class="orb" style="--size:470px; --x:76%; --y:58%; --color:#a8dcff; --opacity:0.16; --blur:118px; --duration:31s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">The last-day application</h2>
+        <p class="context-copy reveal">I delayed because I feared rejection, not because I lacked ability.</p>
+        <div class="glass-card reveal">
+          <div class="timeline-line">
+            <span class="timeline-dot" style="left: 14%;"></span>
+            <span class="timeline-dot" style="left: 52%;"></span>
+            <span class="timeline-dot gold" style="left: 90%;"></span>
+          </div>
+          <div class="timeline-labels">
+            <span>Deadline window opens</span>
+            <span style="text-align:center;">Me. Last day. 11pm.</span>
+            <span class="right">Got in.</span>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">I applied to BUCS on the last possible day. I told myself the whole time leading up to it that it was fine if I didn't get in. That's fear disguised as humility. And I think this is really important to name - because I see it all the time in students who are perfectly capable but who frame things as "I'm being realistic" when what they're actually doing is protecting their ego. Realism is important. But pre-rejection - deciding you won't get something before you even try - is not realism. It's self-sabotage with better branding.</div>
+    </section>
+
+    <section class="slide" data-slide="10">
+      <div class="orb" style="--size:440px; --x:-12%; --y:66%; --color:#c4b5ff; --opacity:0.14; --blur:118px; --duration:27s;"></div>
+      <div class="content centered" style="max-width:900px;">
+        <div class="glass-card reveal" style="text-align:center;">
+          <h2 class="display-md" style="font-size:clamp(44px,6vw,66px);">Protecting your ego ≠ being strategic.</h2>
+          <p class="pull-quote" style="font-size:clamp(34px,5vw,52px);">Your ego doesn't need protecting. Your funnel needs building.</p>
+          <ul class="bullet-list" style="text-align:left; margin-top:8px;">
+            <li>Apply before you feel fully ready</li>
+            <li>Expect rejection as part of the process</li>
+            <li>Measure yourself by attempts + learning</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">This is a principle I keep coming back to. The job of early career is to make your funnel as wide as possible. Apply to things you think you won't get. Reach out to people who might say no. Pitch ideas that might not land. The cost of rejection is almost always smaller than you think. The cost of not applying is almost always larger.</div>
+    </section>
+
+    <section class="slide" data-slide="11">
+      <div class="orb" style="--size:520px; --x:70%; --y:-14%; --color:#a8dcff; --opacity:0.14; --blur:124px; --duration:33s;"></div>
+      <div class="orb" style="--size:390px; --x:-10%; --y:50%; --color:#c4b5ff; --opacity:0.12; --blur:96px; --duration:29s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Dream ≠ Confidence. I got in. The doubt didn't leave.</h2>
+        <p class="context-copy reveal">Achievement can open the door without immediately fixing self-belief.</p>
+        <div class="split-3 reveal">
+          <div class="glass-card"><p class="body">👤 Only Black student in the program</p></div>
+          <div class="glass-card"><p class="body">🧠 Imposter syndrome hit immediately</p></div>
+          <div class="glass-card"><p class="body">⏱️ Felt behind - didn't start coding early enough</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">I want to be honest about this because I think it's really important for anyone in this room who has gotten somewhere they wanted and still felt like they didn't belong. Getting into BUCS didn't make me feel like I'd arrived. I was the only Black student in the program. I had imposter syndrome from day one. I hadn't started coding early like some of my peers had. I felt behind constantly. The dream coming true doesn't automatically install the confidence to match. That comes from something different - and we'll get to that.</div>
+    </section>
+
+    <section class="slide activity" data-slide="12">
+      <div class="orb" style="--size:540px; --x:64%; --y:-8%; --color:#ffd9a0; --opacity:0.2; --blur:126px; --duration:29s;"></div>
+      <div class="orb" style="--size:360px; --x:-6%; --y:64%; --color:#ffb8a8; --opacity:0.18; --blur:96px; --duration:34s;"></div>
+      <div class="content" style="justify-content:center; max-width:960px;">
+        <div class="label-line reveal">
+          <span class="glass-pill">Reflect - 30 sec ✍️</span>
+        </div>
+        <h2 class="display-md reveal">What goal matters to you but you rarely say out loud?</h2>
+        <p class="context-copy reveal">This can be a role, a major, a competition, or a person you want to reach out to.</p>
+        <div class="glass-card rule-card reveal"></div>
+      </div>
+      <div class="speaker-note">Thirty seconds, just write it down. It doesn't have to be a career thing - it could be a club, a competition, a person you want to reach out to, a major you're scared to switch into. What are you protecting yourself from by pretending you don't want it? Write it down. It's just for you. [pause 30 seconds, let silence hold]</div>
+    </section>
+
+    <section class="slide" data-slide="13">
+      <div class="orb" style="--size:500px; --x:-8%; --y:-8%; --color:#ffb8a8; --opacity:0.22; --blur:118px; --duration:27s;"></div>
+      <div class="orb" style="--size:480px; --x:70%; --y:58%; --color:#ffd9a0; --opacity:0.2; --blur:122px; --duration:35s;"></div>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Decision → Design</span>
+        <p class="kicker reveal">First-Year Shift</p>
+        <h2 class="display-md reveal">First year changed how I played the game.</h2>
+        <div class="split-2 reveal">
+          <div class="glass-card">
+            <p class="kicker">Mindset change</p>
+            <ul class="bullet-list">
+              <li>🧠 From “complete the assignment”</li>
+              <li>🚀 To “build portable leverage”</li>
+              <li>📌 Every project could serve class + career</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">Behavior change</p>
+            <ul class="bullet-list">
+              <li>✉️ More intentional outreach</li>
+              <li>🗣️ More structured speaking</li>
+              <li>📄 Better framing of my value</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">First year is where things began to shift. I stopped treating communication as a school deliverable and started treating it as leverage. That mindset change altered what I practiced and how I presented myself in real opportunities.</div>
+    </section>
+
+    <section class="slide" data-slide="14">
+      <div class="orb" style="--size:420px; --x:74%; --y:58%; --color:#aafce8; --opacity:0.15; --blur:110px; --duration:30s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">COMM 202 connection</h2>
+        <p class="context-copy reveal">These are assignment skills and career infrastructure at the same time.</p>
+        <div class="h-flow reveal">
+          <div class="glass-card"><p class="body">🎙️ How to pitch yourself</p></div>
+          <div class="glass-card"><p class="body">🗂️ How to develop a resume</p></div>
+          <div class="glass-card"><p class="body">📊 How to acquire experience through events</p></div>
+        </div>
+        <p class="body reveal" style="font-weight:600; color:#2f426f;">I started applying these skills immediately, not after graduation.</p>
+      </div>
+      <div class="speaker-note">In COMM 202 - or a class like this one - I learned how to do three things well: pitch, structure an argument, and present clearly. And I want to be specific about why these matter, because it's not about the assignment. It's about what you can do with those skills the second you leave the classroom. And I left the classroom and did something that still kind of surprises me.</div>
+    </section>
+
+	    <section class="slide" data-slide="15">
+	      <div class="orb" style="--size:520px; --x:68%; --y:-16%; --color:#a8dcff; --opacity:0.16; --blur:126px; --duration:34s;"></div>
+	      <div class="orb" style="--size:390px; --x:-10%; --y:62%; --color:#c4b5ff; --opacity:0.15; --blur:100px; --duration:31s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">On LinkedIn, this can look super linear.</h2>
+	        <p class="context-copy reveal">Here is what people usually see.</p>
+	        <div class="split-2 reveal">
+	          <div class="glass-card">
+	            <p class="kicker">The visible sequence</p>
+	            <ul class="bullet-list">
+	              <li>🧩 Product Management Intern @ Ooma</li>
+	              <li>🏢 Business Program Manager Intern @ Microsoft</li>
+	              <li>🔧 Technical Program Manager Intern @ Microsoft</li>
+	              <li>☁️ Associate Product Manager Intern @ Salesforce</li>
+	              <li>🚀 Product Ops Intern @ Super</li>
+	            </ul>
+	          </div>
+	          <div class="glass-card warm-card">
+	            <p class="kicker">What that list hides</p>
+	            <ul class="bullet-list">
+	              <li>❌ Applications that went nowhere</li>
+	              <li>🧪 Trial-and-error between each step</li>
+	              <li>🛠️ Reworking prep and interview strategy repeatedly</li>
+	            </ul>
+	          </div>
+	        </div>
+	        <div class="glass-card reveal">
+	          <p class="body">Now let’s unpack what happened between those lines, and what you can actually use from it.</p>
+	        </div>
+	      </div>
+	      <div class="speaker-note">Quick framing before we go deeper: this can look clean and linear from the outside. The visible sequence is PM Intern at Ooma, BPM Intern at Microsoft, TPM Intern at Microsoft, APM Intern at Salesforce, then Product Ops Intern at Super. What you don't see are the misses, resets, and confidence dips between those lines. That's the part I want to unpack.</div>
+	    </section>
+
+	    <section class="slide" data-slide="16">
+	      <div class="orb" style="--size:520px; --x:70%; --y:54%; --color:#ffd9a0; --opacity:0.2; --blur:128px; --duration:27s;"></div>
+	      <div class="orb" style="--size:390px; --x:-10%; --y:-6%; --color:#ffb8a8; --opacity:0.19; --blur:100px; --duration:33s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">First role in that sequence: PM Intern @ Ooma.</h2>
+        <div class="split-2 reveal" style="align-items:center;">
+          <div class="stats glass-card">
+            <div class="stat-item"><strong>500</strong><span>employees</span></div>
+            <div class="stat-item"><strong>1</strong><span>role</span></div>
+            <div class="stat-item"><strong>0</strong><span>prior students hired</span></div>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">What happened</p>
+            <ul class="bullet-list">
+              <li>💼 PM internship designed for MBA interns</li>
+              <li>🧱 I framed my skills with structure and clarity</li>
+              <li>✅ They created a position for me</li>
+            </ul>
+          </div>
+        </div>
+        <p class="context-copy reveal">The point is not “be extraordinary.” The point is that strong communication can reduce perceived experience gaps.</p>
+      </div>
+      <div class="speaker-note">I got a PM internship at a 500-person company in first year. The role was designed for MBA students - people who were five to seven years ahead of me in terms of experience and credentials. But I pitched myself into it. I framed my skills clearly. I showed up structured. And they created a role that hadn't existed before. Now, I want to be careful here - I'm not saying this to impress you. I'm saying it because the gap between me and the MBA candidates wasn't as big as it sounds, and the thing that closed it was the ability to communicate with structure and confidence. That's learnable. You're literally learning it right now.</div>
+    </section>
+
+	    <section class="slide activity" data-slide="17">
+      <div class="orb" style="--size:450px; --x:-14%; --y:60%; --color:#aafce8; --opacity:0.13; --blur:112px; --duration:32s;"></div>
+      <div class="orb" style="--size:390px; --x:72%; --y:-8%; --color:#ffd9a0; --opacity:0.21; --blur:110px; --duration:30s;"></div>
+	      <div class="content centered" style="max-width:980px;">
+	        <span class="glass-pill reveal">Discussion Prompt ⚡</span>
+	        <h2 class="display-md reveal">Which communication skill could most improve your opportunities this year?</h2>
+	        <span class="glass-pill qa-cue reveal">🙋 Let them answer • Press H for debrief prompts</span>
+	        <div class="glass-card reveal" style="width:min(900px, 92vw); text-align:left;">
+	          <ul class="bullet-list">
+	            <li>🎤 Presenting ideas clearly under pressure</li>
+	            <li>🧠 Structuring arguments in writing</li>
+	            <li>✉️ Outreach messages that get replies</li>
+	          </ul>
+	          <p class="body" style="font-weight:600; color:#5f3f35; margin-top:8px;">Talk to someone beside you for 90 seconds. Pick one skill to practice weekly.</p>
+	        </div>
+	        <div class="glass-card qa-hidden" style="width:min(900px,92vw); text-align:left;">
+	          <p class="kicker">Debrief bridge</p>
+	          <ul class="bullet-list">
+	            <li>Whichever skill they pick, tie it back to access and opportunity</li>
+	            <li>Ask one person to share one weekly practice habit</li>
+	            <li>Transition: "Now let me show where this changed my path"</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">I genuinely want you to think about this - not abstractly, but concretely. What's one thing you're learning here that, if you got really good at it, could open a door? Maybe it's how to write a business case. Maybe it's how to present under pressure. Maybe it's how to structure a persuasive argument. 90 seconds, talk to someone near you. [let discussion run, then] \"Anyone want to share? I'll cold-call one person.\"</div>
+    </section>
+
+    <section class="slide" data-slide="18">
+      <div class="orb" style="--size:420px; --x:76%; --y:-8%; --color:#c4b5ff; --opacity:0.17; --blur:104px; --duration:26s;"></div>
+      <div class="orb" style="--size:360px; --x:-8%; --y:66%; --color:#a8dcff; --opacity:0.13; --blur:90px; --duration:35s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Communication creates access.</h2>
+        <p class="context-copy reveal">This is not a soft skill label. It is an opportunity-creation mechanism.</p>
+        <div class="glass-card reveal">
+          <ul class="bullet-list">
+            <li>🚪 Clear communication increases access</li>
+            <li>⚡ Structured thinking improves speed and confidence</li>
+            <li>🧭 Better framing helps others understand your value quickly</li>
+          </ul>
+        </div>
+        <h3 class="display-md reveal" style="font-size:clamp(30px,4vw,46px);">Something else was changing too.</h3>
+        <div class="split-3 reveal">
+          <div class="glass-card"><p class="body">💼 Internships → Psychological safety</p></div>
+          <div class="glass-card"><p class="body">🎤 Leadership → Voice</p></div>
+          <div class="glass-card"><p class="body">📖 Teaching → Clarity</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">Alongside the career stuff, I was having a different kind of shift. I started to notice that the things I was doing - leading things, teaching people, explaining ideas - were making me feel more like myself. Not more impressive, more myself. There's something in that worth paying attention to. When you're doing something and you feel clearer, more energized, more grounded - that's a signal. We'll come back to that.</div>
+    </section>
+
+	    <section class="slide" data-slide="19" style="background: radial-gradient(circle at 24% 22%, rgba(160,216,255,0.22), transparent 55%), radial-gradient(circle at 80% 78%, rgba(184,169,255,0.18), transparent 56%), linear-gradient(140deg,#f7fbff,#f6f4ff);">
+	      <div class="orb" style="--size:510px; --x:-10%; --y:58%; --color:#a0d8ff; --opacity:0.2; --blur:126px; --duration:28s;"></div>
+	      <div class="orb" style="--size:400px; --x:76%; --y:-10%; --color:#b8a9ff; --opacity:0.19; --blur:100px; --duration:33s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <span class="glass-pill thread-pill reveal">What Changed</span>
+	        <!-- <p class="kicker reveal">Next Chapter</p> -->
+	        <h2 class="display-md reveal">Ambition/passion stopped being enough.</h2>
+        <div class="split-3 reveal">
+          <div class="glass-card">
+            <p class="kicker">What increased</p>
+            <ul class="bullet-list">
+              <li>🎯 Ambition level</li>
+              <li>🏢 Target-company quality</li>
+              <li>📣 Confidence on the surface</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">What decreased</p>
+            <ul class="bullet-list">
+              <li>📚 Depth of preparation</li>
+              <li>🧪 Interview practice quality</li>
+              <li>🧭 Strategic discipline</li>
+            </ul>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">What happened next</p>
+            <ul class="bullet-list">
+              <li>📉 Rejections and silence</li>
+              <li>🧠 Confidence destabilized</li>
+              <li>🔧 Full strategy rebuild</li>
+            </ul>
+          </div>
+        </div>
+	      </div>
+	      <div class="speaker-note">This is the section where I learned a hard but useful lesson. My ambition and confidence kept rising, but my preparation quality dropped. That mismatch caused the hardest stretch in this story. I'm sharing it because this pattern is common and fixable.</div>
+	    </section>
+
+	    <section class="slide" data-slide="20">
+	      <div class="orb" style="--size:420px; --x:74%; --y:62%; --color:#a8dcff; --opacity:0.16; --blur:114px; --duration:31s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">BlackBerry to Microsoft in 3 weeks.</h2>
+	        <p class="context-copy reveal">I was focused on Microsoft because they hire the most PM interns.</p>
+	        <div class="split-2 reveal">
+	          <div class="glass-card">
+	            <p class="kicker">What I said before anything happened</p>
+	            <ul class="bullet-list">
+	              <li>📱 I had the BlackBerry offer</li>
+	              <li>🗣️ I told a friend: "I'm taking this to get Microsoft"</li>
+	              <li>🎯 Microsoft was still the real target</li>
+	            </ul>
+	          </div>
+	          <div class="glass-card" style="box-shadow:0 8px 40px rgba(124,170,255,0.24), inset 0 1px 0 rgba(255,255,255,0.9);">
+	            <p class="kicker">What happened next</p>
+	            <ul class="bullet-list">
+	              <li>✈️ Two weeks later: first visit to Seattle</li>
+	              <li>📧 During that trip: email from Microsoft</li>
+	              <li>✅ One week later: I got the role</li>
+	            </ul>
+	          </div>
+	        </div>
+	        <div class="glass-card reveal">
+	          <p class="body">In real time this felt uncertain. In hindsight it can look neat and obvious.</p>
+	        </div>
+	      </div>
+	      <div class="speaker-note">Quick correction to the usual story framing: this wasn't really a fork. I was fixated on Microsoft because they hire the most PM interns. I had the BlackBerry offer, and I remember telling a friend I was going to take it to get Microsoft. Then on my first visit to Seattle two weeks later, I got an email from Microsoft. A week after that, I got the role.</div>
+	    </section>
+
+	    <section class="slide" data-slide="21">
+      <div class="orb" style="--size:530px; --x:-12%; --y:-10%; --color:#c4b5ff; --opacity:0.16; --blur:130px; --duration:29s;"></div>
+      <div class="orb" style="--size:430px; --x:72%; --y:64%; --color:#ffb8a8; --opacity:0.16; --blur:112px; --duration:34s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">Third year. The reach list.</h2>
+	        <p class="context-copy reveal">I built an ambitious list, but I didn't prepare deeply enough for it.</p>
+        <div class="scattered reveal">
+          <span class="glass-pill" style="left:8%; top:12%;">Tesla 🚗</span>
+          <span class="glass-pill" style="left:36%; top:2%;">Apple 🍎</span>
+          <span class="glass-pill" style="left:66%; top:14%;">Google 🔍</span>
+          <span class="glass-pill" style="left:14%; top:52%;">Intuit 💸</span>
+          <span class="glass-pill" style="left:44%; top:46%;">Salesforce ☁️</span>
+          <span class="glass-pill" style="left:74%; top:56%;">Robinhood 📈</span>
+          <span class="glass-pill" style="left:46%; top:76%;">D.E. Shaw 📐</span>
+        </div>
+	        <div class="glass-card reveal">
+	          <ul class="bullet-list">
+	            <li>The list was real, not performative</li>
+	            <li>I assumed previous wins would carry over</li>
+	            <li>I skipped the depth of prep those interviews required</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">Third year, I built this reach list: Tesla, Apple, Google, Intuit, Salesforce, Robinhood, D.E. Shaw. These are hard processes, and I believed I could compete. I'd built good momentum, but I missed one critical piece: deep preparation.</div>
+    </section>
+
+	    <section class="slide" data-slide="22">
+	      <div class="orb" style="--size:460px; --x:76%; --y:-12%; --color:#ffb8a8; --opacity:0.17; --blur:120px; --duration:32s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">What I got wrong was simple.</h2>
+	        <p class="context-copy reveal">From the inside, confidence can feel the same as readiness. They are not the same.</p>
+	        <div class="split-2 reveal">
+	          <div class="glass-card">
+	            <p class="kicker">What it looked like</p>
+	            <p class="body">Strong list, solid resume, good momentum.</p>
+	          </div>
+	          <div class="glass-card warm-card">
+	            <p class="kicker">What was actually happening</p>
+	            <p class="body">Underprepared, overconfident, assuming past success would transfer.</p>
+	          </div>
+	        </div>
+	      </div>
+      <div class="speaker-note">I walked into those interviews overconfident. I hadn't studied deeply. I assumed the brand of my previous experience would carry me. And here's the brutal thing about that - overconfidence and unpreparedness feel identical from the inside. I genuinely thought I was ready. I was not ready. And I didn't find out until the rejections started coming in.</div>
+    </section>
+<!-- 
+	    <section class="slide activity" data-slide="23">
+      <div class="orb" style="--size:500px; --x:66%; --y:56%; --color:#ffd9a0; --opacity:0.2; --blur:124px; --duration:26s;"></div>
+      <div class="orb" style="--size:350px; --x:-8%; --y:6%; --color:#ffb8a8; --opacity:0.18; --blur:92px; --duration:33s;"></div>
+	      <div class="content centered" style="max-width:980px;">
+	        <span class="glass-pill reveal">Discussion</span>
+	        <h2 class="display-md reveal">Have you relied on past success without enough current preparation?</h2>
+	        <p class="context-copy reveal" style="text-align:center;">Talk about the pattern, not just the event.</p>
+	        <span class="glass-pill qa-cue reveal">🙋 Ask first • Press H for debrief prompts</span>
+	        <div class="glass-card qa-hidden" style="width:min(900px,92vw); text-align:left;">
+	          <ul class="bullet-list">
+	            <li> One non-career example to make it easier to share</li>
+	            <li>Name the pattern: confidence can hide prep gaps</li>
+	            <li>Transition: "That exact pattern hit me in third year"</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">90 seconds, turn to someone. You don't have to share a career story - it could be anything. A class you thought you could coast through. A relationship you stopped putting effort into. A sport you'd done forever and stopped practicing. What happened? [discussion] "The pattern matters more than the specific context."</div>
+    </section> -->
+
+    <section class="slide" data-slide="24" style="background:linear-gradient(145deg,#f9fbff,#f6f6ff);">
+      <div class="orb" style="--size:320px; --x:80%; --y:72%; --color:#a8dcff; --opacity:0.1; --blur:92px; --duration:34s;"></div>
+      <div class="content centered quote-minimal">
+        <p class="pull-quote reveal">I had no offers.</p>
+        <p class="body reveal" style="font-size:clamp(22px,3.2vw,34px);">Confidence destabilized.</p>
+        <p class="context-copy reveal" style="text-align:center;">The issue was a preparation gap, not an identity failure.</p>
+      </div>
+      <div class="speaker-note">Rejection after rejection. And then silence. Which is somehow worse than rejection - at least rejection closes a loop. Silence leaves you checking your email. And I remember this period being genuinely destabilizing in a way I hadn't expected. I'd built a self-image around being someone who figured things out, who moved fast, who created opportunities. And here I was with none of it working. I don't say this for sympathy - I say it because if you ever hit a wall like that, it's important to know that it doesn't mean you were wrong about yourself. It means your preparation didn't match your ambition. Those are fixable.</div>
+    </section>
+
+    <section class="slide" data-slide="25">
+      <div class="orb" style="--size:470px; --x:68%; --y:-10%; --color:#ffd9a0; --opacity:0.18; --blur:122px; --duration:28s;"></div>
+      <div class="content centered" style="max-width:900px;">
+        <div class="glass-card reveal" style="box-shadow:0 10px 50px rgba(255,201,126,0.28), inset 0 1px 0 rgba(255,255,255,0.9);">
+        <h2 class="display-md">An unexpected second chance.</h2>
+          <p class="body" style="font-size:clamp(22px,3vw,34px);">I reapplied to Microsoft. I got the offer again.</p>
+          <p class="serif" style="font-size:clamp(24px,3.2vw,34px); margin:0; color:#6b5f4c;">It was luck.</p>
+          <ul class="bullet-list" style="text-align:left; margin-top:10px;">
+            <li>Relationships can keep doors open</li>
+            <li>Luck exists, but it is not a full strategy</li>
+            <li>The next move after luck still matters most</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">Microsoft let me reapply, and I got the return offer for third year. I want to be honest about that moment: it included luck. A relationship stayed warm and a door stayed open. That's real. What mattered next was the decision I made after that lucky break.</div>
+    </section>
+
+    <section class="slide" data-slide="26">
+      <div class="orb" style="--size:420px; --x:-8%; --y:56%; --color:#aafce8; --opacity:0.15; --blur:108px; --duration:30s;"></div>
+      <div class="content centered">
+        <h2 class="display-md reveal">I had the return offer.</h2>
+        <div class="pill-wrap reveal" style="justify-content:center; gap:20px;">
+          <span class="glass-pill" style="font-size:16px; padding:16px 22px;">✅ Safe.</span>
+          <span class="glass-pill" style="font-size:16px; padding:16px 22px;">✅ Stable.</span>
+          <span class="glass-pill" style="font-size:16px; padding:16px 22px;">✅ Predictable.</span>
+        </div>
+        <div class="glass-card reveal" style="max-width:860px;">
+          <ul class="bullet-list">
+            <li>Most people would sign quickly here</li>
+            <li>I paused to evaluate long-term fit</li>
+            <li>Safety is useful, but not always optimal</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">I had it. The offer. Third-year internship locked in. Most people in my position would have signed immediately. And I sat with it. And I said no.</div>
+    </section>
+
+    <section class="slide" data-slide="27" style="background:linear-gradient(145deg,#fff8f3,#fff9f0);">
+      <div class="orb" style="--size:560px; --x:62%; --y:52%; --color:#ffb8a8; --opacity:0.2; --blur:130px; --duration:31s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h2 class="display reveal">I declined it.</h2>
+        <p class="body reveal" style="font-size:clamp(26px,3.5vw,42px); color:#70483d;">Without another offer in hand.</p>
+        <p class="context-copy reveal" style="text-align:center; color:#5f463d;">This was a calculated risk with explicit reasons.</p>
+      </div>
+      <div class="speaker-note">Without anything else lined up. And I want to be clear - this was not a power move. This was a calculated risk based on a specific set of reasons. I'm not recommending this to everyone. But I want to walk you through my reasoning because I think the framework matters more than the outcome.</div>
+    </section>
+
+    <section class="slide" data-slide="28">
+      <div class="orb" style="--size:460px; --x:72%; --y:-12%; --color:#ffd9a0; --opacity:0.16; --blur:112px; --duration:27s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Why I said no (without another offer).</h2>
+        <p class="context-copy reveal">Each criterion tied to long-term growth, not short-term comfort.</p>
+        <div class="grid-2x2 reveal">
+          <div class="glass-card"><p class="body">💰 Salary wasn't competitive</p></div>
+          <div class="glass-card"><p class="body">🤖 Team was likely to get automated</p></div>
+          <div class="glass-card"><p class="body">😐 The work wasn't interesting</p></div>
+          <div class="glass-card"><p class="body">📈 I needed a higher growth ceiling</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">Four things. Not "I deserve better" - that's ego. Not "I'll definitely get something else" - that would have been overconfidence again. I had four specific, structural reasons why that role was not going to serve the version of my career I was trying to build. And I held those reasons up against the risk of declining without something else. The risk was real. I accepted it with eyes open.</div>
+    </section>
+
+	    <section class="slide activity" data-slide="29">
+      <div class="orb" style="--size:540px; --x:64%; --y:-8%; --color:#ffd9a0; --opacity:0.21; --blur:132px; --duration:30s;"></div>
+      <div class="orb" style="--size:340px; --x:-6%; --y:66%; --color:#ffb8a8; --opacity:0.2; --blur:98px; --duration:34s;"></div>
+	      <div class="content" style="justify-content:center; max-width:980px;">
+	        <span class="glass-pill reveal">Discussion</span>
+	        <h2 class="display-md reveal">What belief would help you leave a safe option when needed?</h2>
+	        <p class="context-copy reveal">Write your answer first so your real thought appears, not the polished version.</p>
+	        <span class="glass-pill qa-cue reveal">🙋 Ask first • Press H for debrief prompts</span>
+	        <div class="glass-card rule-card reveal">
+	          <p class="body" style="font-weight:600; color:#634337;">Write first. Then discuss.</p>
+	        </div>
+	        <div class="glass-card qa-hidden">
+	          <ul class="bullet-list">
+	            <li>If people are stuck, ask: "What uncertainty scares you most?"</li>
+	            <li>Normalize that safety can still be a smart choice in many cases</li>
+	            <li>Bridge: belief + criteria is better than confidence alone</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">This is a real question, not a rhetorical one. Write something down before you discuss it. Because I think most of us have an answer to this, and it usually starts with "I'd need to believe that I could..." - and that blank is really revealing. Take 60 seconds to write, then 60 seconds to share with someone. [pause, then] "Does anyone want to share what they wrote? I'll share what mine was - I needed to believe I was worth the uncertainty."</div>
+    </section>
+
+    <section class="slide" data-slide="30">
+      <div class="orb" style="--size:500px; --x:-12%; --y:-10%; --color:#c4b5ff; --opacity:0.16; --blur:122px; --duration:28s;"></div>
+      <div class="content" style="justify-content:center;">
+        <div class="split-2 reveal">
+          <div class="glass-card"><p class="body" style="font-size:clamp(28px,3.8vw,42px);">Luck is real ✨</p></div>
+          <div class="glass-card"><p class="body" style="font-size:clamp(28px,3.8vw,42px);">Preparation is also real 🧱</p></div>
+        </div>
+        <div class="glass-card reveal" style="text-align:center;">
+          <p class="body" style="font-size:clamp(24px,3.2vw,36px); color:#2f4679;">The careers that compound live at the intersection.</p>
+          <ul class="bullet-list" style="text-align:left; margin-top:8px;">
+            <li>Luck creates openings</li>
+            <li>Preparation lets you convert openings</li>
+            <li>Consistency increases both probability and readiness</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">Both things are true. You will need luck. You will also need to be prepared when luck shows up. One without the other doesn't hold. The goal is to be prepared enough that when the lucky moment comes - the Microsoft reapplication, the recruiter who happens to like your email - you can actually catch it.</div>
+    </section>
+
+    <section class="slide" data-slide="31" style="background: radial-gradient(circle at 18% 24%, rgba(168,240,216,0.24), transparent 55%), radial-gradient(circle at 82% 72%, rgba(184,169,255,0.2), transparent 52%), linear-gradient(146deg,#f7fffc,#f7f4ff);">
+      <div class="orb" style="--size:480px; --x:-8%; --y:50%; --color:#a8f0d8; --opacity:0.2; --blur:120px; --duration:33s;"></div>
+      <div class="orb" style="--size:520px; --x:68%; --y:-12%; --color:#b8a9ff; --opacity:0.2; --blur:128px; --duration:27s;"></div>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Design</span>
+        <p class="kicker reveal">Strategy Reset</p>
+        <h2 class="display-md reveal">My reset: stop reacting, start designing.</h2>
+        <div class="split-3 reveal">
+          <div class="glass-card">
+            <p class="kicker">Timeline</p>
+            <ul class="bullet-list">
+              <li>📅 Start prep 6 months earlier</li>
+              <li>🌱 Outreach before jobs are posted</li>
+              <li>🔁 Weekly review + adjustment</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">Inputs</p>
+            <ul class="bullet-list">
+              <li>🧠 Deep interview practice</li>
+              <li>🗂️ Structured case frameworks</li>
+              <li>🧩 Better story articulation</li>
+            </ul>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">Output</p>
+            <ul class="bullet-list">
+              <li>🎯 Higher quality opportunities</li>
+              <li>📈 More yeses from the same effort</li>
+              <li>🧱 More control when things feel uncertain</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">This is where things changed most. I moved from reacting to opportunities into designing a system that produced opportunities more reliably. The system mattered more than any single application.</div>
+    </section>
+
+    <section class="slide" data-slide="32" style="background:linear-gradient(140deg,#f8fbff,#f4f8ff);">
+      <div class="orb" style="--size:460px; --x:72%; --y:58%; --color:#a8dcff; --opacity:0.17; --blur:118px; --duration:30s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h2 class="display reveal">What practical preparation looked like.</h2>
+        <p class="pull-quote reveal" style="font-size:clamp(36px,5vw,58px);">No more winging it. 🧩</p>
+        <p class="context-copy reveal" style="text-align:center;">I moved from effort-based planning to process-based planning.</p>
+      </div>
+      <div class="speaker-note">After declining the Microsoft offer, I made one commitment to myself: I was going to be systematic this time. Not just "try harder." Systematic. There's a difference. Trying harder is more effort in the same direction. Systematic means you look at the whole process and redesign it. So I designed a prep plan six months in advance. Not two weeks before applications opened - six months.</div>
+    </section>
+
+    <section class="slide" data-slide="33">
+      <div class="orb" style="--size:500px; --x:-12%; --y:0%; --color:#a8f0d8; --opacity:0.14; --blur:124px; --duration:34s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">The six-month plan</h2>
+        <p class="context-copy reveal">The key move: relationship-building starts before job postings open. 📬</p>
+        <div class="h-flow reveal" style="align-items:center;">
+          <div class="glass-card">📅 6 months out: interview prep begins</div>
+          <div class="glass-pill">→</div>
+          <div class="glass-card">🌱 Spring: recruiter outreach before roles post</div>
+          <div class="glass-pill">→</div>
+          <div class="glass-card">📬 Not waiting for job boards</div>
+          <div class="glass-pill">→</div>
+          <div class="glass-card">🎯 Structured case preparation</div>
+        </div>
+      </div>
+      <div class="speaker-note">The spring recruiter outreach piece is really important and underused. Most students wait for roles to post, then apply, then wait. By the time you apply, the recruiter has already been talking to their preferred candidates for two months. I started reaching out to recruiters in the spring - before anything was posted - just to build a relationship, ask smart questions, and be a name they already knew. That's not a trick. It's communication as infrastructure.</div>
+    </section>
+
+    <section class="slide" data-slide="34">
+      <div class="orb" style="--size:470px; --x:70%; --y:-12%; --color:#b8a9ff; --opacity:0.15; --blur:118px; --duration:27s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">A two-year story.</h2>
+        <p class="context-copy reveal">Rejection in Year 3 became conversion in Year 4 because the system improved.</p>
+        <div class="glass-card reveal">
+          <svg viewBox="0 0 1040 240" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <line x1="170" y1="120" x2="870" y2="120" stroke="#9e90d5" stroke-width="4" stroke-linecap="round" stroke-dasharray="10 12" />
+            <circle cx="170" cy="120" r="22" fill="white" stroke="#8d7cd5" stroke-width="3" />
+            <circle cx="870" cy="120" r="24" fill="white" stroke="#ffbf8d" stroke-width="4" />
+            <circle cx="870" cy="120" r="38" fill="#ffd9a0" opacity="0.24" />
+            <text x="46" y="78" fill="#325085" font-family="Plus Jakarta Sans" font-size="24" font-weight="700">Year 3</text>
+            <text x="26" y="168" fill="#325085" font-family="Plus Jakarta Sans" font-size="22">Salesforce reaches out. Didn't get it.</text>
+            <text x="760" y="78" fill="#3a5d97" font-family="Plus Jakarta Sans" font-size="24" font-weight="700">Year 4</text>
+            <text x="678" y="170" fill="#3a5d97" font-family="Plus Jakarta Sans" font-size="22">Came back stronger. Got it.</text>
+          </svg>
+        </div>
+        <div class="glass-card reveal">
+          <ul class="bullet-list">
+            <li>A “no” often means “not yet,” not “never”</li>
+            <li>Stay in contact instead of disappearing</li>
+            <li>Return with stronger preparation and positioning</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">Salesforce had actually reached out to me the year before - the year I self-sabotaged. I didn't get through their process that time. But I stayed in contact, I got better, I prepared differently, and I came back. That's important: the door not opening the first time doesn't mean it's closed. It often means it's just not the right time yet. Your job is to stay relevant until the timing aligns.</div>
+    </section>
+
+    <section class="slide" data-slide="35">
+      <div class="orb" style="--size:500px; --x:68%; --y:56%; --color:#a8dcff; --opacity:0.14; --blur:122px; --duration:30s;"></div>
+      <div class="content" style="justify-content:center; max-width:980px;">
+        <h2 class="display-md reveal">Why Salesforce made sense for me.</h2>
+        <p class="context-copy reveal">Five concrete factors made this a better system fit than the safe default.</p>
+        <div class="pill-wrap reveal" style="display:grid; gap:12px;">
+          <span class="glass-pill" style="font-size:15px;">🏙️ The city excites me</span>
+          <span class="glass-pill" style="font-size:15px;">💰 Compensation was double what MS would have been</span>
+          <span class="glass-pill" style="font-size:15px;">🚀 Strong performance = skip to Senior PM</span>
+          <span class="glass-pill" style="font-size:15px;">👥 Built-in cohort of new friends</span>
+          <span class="glass-pill" style="font-size:15px;">🗺️ Clarity on the PM track</span>
+        </div>
+      </div>
+      <div class="speaker-note">I want to walk through this because I think the reasoning matters. It wasn't "Salesforce sounds impressive." It was five specific structural reasons. The city - I wanted to live somewhere that energized me. The comp - double what Microsoft would have been. The promotion path - if you perform well, you skip a level, which is not standard. A cohort - I wanted to new-grad with a group of peers, not in isolation. And a clear track. Every one of those is designable. You can ask about every one of those things in an interview.</div>
+    </section>
+
+	    <section class="slide activity" data-slide="36">
+      <div class="orb" style="--size:520px; --x:66%; --y:-10%; --color:#ffd9a0; --opacity:0.21; --blur:126px; --duration:29s;"></div>
+      <div class="orb" style="--size:360px; --x:-8%; --y:62%; --color:#ffb8a8; --opacity:0.2; --blur:92px; --duration:34s;"></div>
+	      <div class="content centered" style="max-width:980px;">
+	        <span class="glass-pill reveal">Discussion</span>
+	        <h2 class="display-md reveal">Which recent choices were intentional, and which were default?</h2>
+	        <p class="context-copy reveal" style="text-align:center;">Intentional decisions use explicit criteria. Default decisions use inertia.</p>
+	        <span class="glass-pill qa-cue reveal">🙋 Ask first • Press H for debrief prompts</span>
+	        <div class="glass-card qa-hidden" style="width:min(900px,92vw); text-align:left;">
+	          <ul class="bullet-list">
+	            <li>Ask for one designed choice and one default choice from volunteers</li>
+	            <li>Remind them default is normal; noticing it is the real win</li>
+	            <li>Transition: "Once you notice defaults, you can redesign them"</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">A designed decision is one you made consciously with specific criteria. A default decision is one you made because it was next in line or easiest or what everyone else was doing. For 90 seconds - with a partner - name one designed decision you've made recently, and one you realize might have been default. You can be honest. No one's grading this. [discussion runs] "I'll just say - most of my early decisions were default. That's not a failure. Recognizing it is the start of changing it."</div>
+    </section>
+
+    <section class="slide" data-slide="37">
+      <div class="orb" style="--size:450px; --x:74%; --y:58%; --color:#aafce8; --opacity:0.14; --blur:110px; --duration:32s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Lisbon example: test the assumptions.</h2>
+        <p class="context-copy reveal">This is where “most limits are assumed” became practical, not theoretical.</p>
+        <div class="split-2 reveal">
+          <div class="glass-card map-wrap">
+            <svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <path d="M73 94L178 60L271 74L332 118L352 182L309 242L220 274L132 247L78 186L73 94Z" stroke="#8f84bf" stroke-width="3" fill="rgba(184,169,255,0.10)" />
+              <circle cx="246" cy="182" r="11" fill="#ffb77f" />
+              <text x="260" y="186" fill="#325285" font-family="Plus Jakarta Sans" font-size="18" font-weight="700">Lisbon</text>
+            </svg>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">The Lisbon move</p>
+            <p class="body">Reached out to pitch myself. Got told the job was remote. Didn't ask permission to be in Lisbon. Assumed: remote means I design the geography.</p>
+            <ul class="bullet-list" style="margin-top:10px;">
+              <li>Initiative created the first response</li>
+              <li>Ambiguity created room for design</li>
+              <li>Default assumptions are often optional</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">One more story. I got a job in Lisbon. Here's how it happened: I found the role, I reached out directly to the recruiter to pitch myself - cold. I got a response. During the conversation, they mentioned the role was remote. And I made a decision in that moment not to ask "is it okay if I'm based out of Lisbon?" I just... started building toward it. Most limits are assumed. They're not enforced. And the only way to find out which ones are real is to stop asking for permission to find out.</div>
+    </section>
+
+    <section class="slide" data-slide="38">
+      <div class="orb" style="--size:560px; --x:66%; --y:-6%; --color:#c4b5ff; --opacity:0.18; --blur:132px; --duration:27s;"></div>
+      <div class="content centered" style="max-width:1000px;">
+        <div class="glass-card reveal" style="width:min(980px,92vw); text-align:center;">
+          <p class="pull-quote" style="font-size:clamp(44px,5.8vw,68px);">Many limits are assumptions.</p>
+          <p class="body" style="font-size:clamp(24px,3vw,34px); color:#345184;">Not enforced. Test yours.</p>
+          <ul class="bullet-list" style="text-align:left; margin-top:8px;">
+            <li>Ask: “Is this rule explicit or assumed?”</li>
+            <li>Run a low-risk test before deciding “impossible”</li>
+            <li>Keep what works; discard what was imaginary</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">I want this one to sit for a second. Because I think a lot of the constraints you're operating inside right now - "I can't apply to that, I'm not qualified enough," "I can't reach out to that person, they'll never respond," "I can't do that, it's not how it's done" - most of those are assumed. Some of them are real. But you won't know which ones until you push.</div>
+    </section>
+
+    <section class="slide" data-slide="39" style="background: radial-gradient(circle at 26% 20%, rgba(160,216,255,0.2), transparent 54%), radial-gradient(circle at 80% 78%, rgba(168,240,216,0.18), transparent 52%), linear-gradient(145deg,#f8fcff,#f4f8ff);">
+      <div class="orb" style="--size:500px; --x:-10%; --y:54%; --color:#a0d8ff; --opacity:0.2; --blur:126px; --duration:28s;"></div>
+      <div class="orb" style="--size:420px; --x:74%; --y:-12%; --color:#a8f0d8; --opacity:0.18; --blur:108px; --duration:33s;"></div>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Zoom Out</span>
+        <p class="kicker reveal">Simple Pattern</p>
+        <h2 class="display-md reveal">Zooming out: the pattern behind the story</h2>
+        <p class="context-copy reveal">Next we’ll turn this pattern into actions you can use this semester.</p>
+        <div class="grid-2x2 reveal">
+          <div class="glass-card">
+            <p class="kicker">Exposure problem</p>
+            <ul class="bullet-list">
+              <li>You cannot pursue options you do not know exist</li>
+              <li>Research expands your opportunity map</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">Funnel problem</p>
+            <ul class="bullet-list">
+              <li>Self-rejection narrows opportunity volume</li>
+              <li>Wider top-of-funnel improves outcomes</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">Market problem</p>
+            <ul class="bullet-list">
+              <li>Passion without demand is fragile</li>
+              <li>Demand without fit is unsustainable</li>
+            </ul>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">Design principle</p>
+            <ul class="bullet-list">
+              <li>Increase exposure</li>
+              <li>Increase volume</li>
+              <li>Increase strategic fit</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">Here's the zoom-out view: my story is one example, but the pattern is broader. Exposure, funnel width, and market fit all interact. If you improve all three, your outcomes usually improve too.</div>
+    </section>
+
+	    <section class="slide" data-slide="40">
+	      <div class="orb" style="--size:470px; --x:70%; --y:58%; --color:#c4b5ff; --opacity:0.16; --blur:120px; --duration:32s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">Q: Why do people miss opportunities?</h2>
+	        <p class="context-copy reveal">Take answers from the room. Then press <strong>H</strong> to reveal the two common patterns.</p>
+	        <span class="glass-pill qa-cue reveal">🙋 Ask first • Press H to reveal</span>
+	        <div class="split-2 qa-hidden">
+	          <div class="glass-card"><p class="body" style="font-size:clamp(24px,3vw,34px);">I didn't know this was an opportunity.</p></div>
+	          <div class="glass-card" style="box-shadow:0 10px 46px rgba(255,188,126,0.22), inset 0 1px 0 rgba(255,255,255,0.9);"><p class="body" style="font-size:clamp(24px,3vw,34px); color:#5f4939;">I knew and chose not to apply.</p></div>
+	        </div>
+	        <div class="glass-card qa-hidden">
+	          <ul class="bullet-list">
+	            <li>First one is an exposure problem</li>
+	            <li>Second one is a self-rejection / funnel problem</li>
+	            <li>Both are fixable with better habits and better information</li>
+	          </ul>
+	        </div>
+	      </div>
+	      <div class="speaker-note">There are two reasons people miss opportunities. The first is that they genuinely didn't know the opportunity existed. The second is that they knew and chose not to pursue it - often because of self-rejection. The first one is an exposure problem. The second is a funnel problem. Both are fixable. And I care deeply about the first one because exposure is not evenly distributed. The kind of dreams you know are even possible is limited by the information you have access to. Which is why I am so enthusiastic about research - not as procrastination, but as a real, productive activity that expands the map of what you think is possible.</div>
+	    </section>
+
+    <section class="slide" data-slide="41">
+      <div class="orb" style="--size:480px; --x:-12%; --y:-6%; --color:#a8dcff; --opacity:0.15; --blur:120px; --duration:30s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Research isn't procrastination. It's map-building.</h2>
+        <p class="context-copy reveal">The goal is to discover roles, paths, and tactics before urgency kicks in. 🔎</p>
+        <div class="split-3 reveal">
+          <div class="glass-card"><p class="body">🔍 Knowing what roles exist before you need them</p></div>
+          <div class="glass-card"><p class="body">🗣️ Coffee chats as field research</p></div>
+          <div class="glass-card"><p class="body">📰 Following people who are 5 years ahead of you</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">There's a version of research that is procrastination - reading about stuff instead of doing stuff. I'm not talking about that. I'm talking about intentional information acquisition that changes the set of things you think are available to you. Did you know APM programs exist before today? Did you know you could cold-email a recruiter in the spring before roles post? Did you know remote jobs could mean you pick the city? Every one of those is a door you didn't know was there until someone told you.</div>
+    </section>
+
+    <section class="slide" data-slide="42">
+      <div class="orb" style="--size:530px; --x:68%; --y:-12%; --color:#aafce8; --opacity:0.14; --blur:126px; --duration:35s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Build a wide top-of-funnel early.</h2>
+        <p class="context-copy reveal">Early career strategy is abundance first, selectivity later.</p>
+        <div class="glass-card funnel-wrap reveal">
+          <svg viewBox="0 0 980 500" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <defs>
+              <linearGradient id="funnelGrad" x1="150" y1="92" x2="830" y2="374" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#AAB9FF" stop-opacity="0.26" />
+                <stop offset="1" stop-color="#A8DCFF" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+            <path d="M150 94H830L625 322H355L150 94Z" fill="url(#funnelGrad)" stroke="#5A70A8" stroke-width="3.2" />
+            <rect x="447" y="322" width="86" height="82" fill="rgba(255,227,173,0.35)" stroke="#C8965A" stroke-width="3" />
+            <line x1="230" y1="44" x2="230" y2="94" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <line x1="350" y1="44" x2="350" y2="94" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <line x1="470" y1="44" x2="470" y2="94" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <line x1="590" y1="44" x2="590" y2="94" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <line x1="710" y1="44" x2="710" y2="94" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <path d="M625 363H828" stroke="#3E5689" stroke-width="5" stroke-linecap="round" />
+            <path d="M812 349L832 363L812 377" stroke="#3E5689" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            <text x="70" y="438" fill="#2C3F6D" font-family="Plus Jakarta Sans" font-size="22" font-weight="700">Input volume</text>
+            <text x="70" y="468" fill="#3D4F7F" font-family="Plus Jakarta Sans" font-size="21">applications • outreach • competitions • coffee chats</text>
+            <text x="636" y="438" fill="#2C3F6D" font-family="Plus Jakarta Sans" font-size="22" font-weight="700">Output</text>
+            <text x="636" y="468" fill="#3D4F7F" font-family="Plus Jakarta Sans" font-size="21">opportunities that convert</text>
+          </svg>
+        </div>
+      </div>
+      <div class="speaker-note">Early in your career, your job is not to be selective. Your job is to be abundant. Apply to things you think you won't get. Reach out to people who might ignore you. Pitch yourself into rooms you feel slightly unqualified for. The cost of a no is almost always lower than the cost of not trying. And here's the thing about funnels - if the top is wide, even a low conversion rate produces good outcomes. If the top is narrow because you pre-rejected yourself, nothing converts.</div>
+    </section>
+
+    <section class="slide" data-slide="43">
+      <div class="orb" style="--size:470px; --x:-10%; --y:60%; --color:#c4b5ff; --opacity:0.15; --blur:118px; --duration:30s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h2 class="display reveal">You are not the admissions committee.</h2>
+        <p class="body reveal" style="font-size:clamp(24px,3.5vw,40px); color:#365087;">Stop deciding on their behalf.</p>
+        <p class="context-copy reveal" style="text-align:center;">Your role is to apply with quality; their role is to evaluate.</p>
+      </div>
+      <div class="speaker-note">This is the single thing I wish I could go back and tell myself at the BUCS application stage, the first internship application, every time I almost didn't apply. You don't know if you'll get in. You are not qualified to make that assessment before the process has run. Let them reject you. That's their job. Your job is to apply.</div>
+    </section>
+
+    <!-- <section class="slide" data-slide="44">
+      <div class="orb" style="--size:420px; --x:74%; --y:56%; --color:#a8dcff; --opacity:0.16; --blur:110px; --duration:29s;"></div>
+      <div class="content centered" style="max-width:920px;">
+        <div class="glass-card reveal" style="text-align:center;">
+          <p class="kicker">📄 ATS Insight</p>
+          <h2 class="display-md" style="font-size:clamp(42px,5.8vw,62px);">No word appears more than once on my resume.</h2>
+          <p class="body">The ATS caught it the first time. Every repeat is a wasted impression.</p>
+          <ul class="bullet-list" style="text-align:left; margin-top:8px;">
+            <li>Use stronger action verbs instead of repeating the same keywords</li>
+            <li>Make each bullet contribute unique information</li>
+            <li>Edit for density: every line should earn its space</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">Quick tactical one. On your resume - try to use every word only once. The applicant tracking system has already registered a keyword the first time it appeared. Using it again doesn't reinforce it, it just takes up space. And more importantly, it forces you to be specific and varied in how you describe your experience, which makes for a much stronger read. It's a small thing with a disproportionate impact.</div>
+    </section> -->
+
+	    <section class="slide" data-slide="45">
+	      <div class="orb" style="--size:520px; --x:66%; --y:-12%; --color:#ffd9a0; --opacity:0.16; --blur:126px; --duration:34s;"></div>
+	      <div class="content" style="justify-content:center;">
+	        <h2 class="display-md reveal">Q: What makes a career path actually sustainable for you?</h2>
+	        <p class="context-copy reveal">🙋 Share and I'll reveal a framework with <strong>H</strong>.</p>
+        <div class="venn-wrap glass-card qa-hidden">
+          <svg viewBox="0 0 940 620" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <circle cx="340" cy="360" r="170" fill="#AAB9FF" fill-opacity="0.28" />
+            <circle cx="600" cy="360" r="170" fill="#ABF4E3" fill-opacity="0.28" />
+            <circle cx="470" cy="230" r="170" fill="#A8DCFF" fill-opacity="0.28" />
+            <circle cx="470" cy="330" r="58" fill="#FFE3AD" fill-opacity="0.66" />
+            <text x="120" y="435" fill="#2F4473" font-family="Plus Jakarta Sans" font-size="34" font-weight="700">⭐ What you're good at</text>
+            <text x="650" y="435" fill="#2A5F5B" font-family="Plus Jakarta Sans" font-size="34" font-weight="700">❤️ What you love</text>
+            <text x="470" y="120" fill="#355785" font-family="Plus Jakarta Sans" font-size="34" font-weight="700" text-anchor="middle">💼 What the market wants</text>
+            <text x="470" y="338" fill="#6B4F2E" font-family="Plus Jakarta Sans" font-size="21" font-weight="800" text-anchor="middle">Intersection</text>
+          </svg>
+        </div>
+	        <div class="glass-card qa-hidden">
+	          <p class="body">If one circle is missing, the path usually becomes unstable. The goal is to move toward overlap over time.</p>
+	        </div>
+	      </div>
+	      <div class="speaker-note">I want to share a framework I keep coming back to. Three circles. What you're good at. What you love. What the market wants. Each of those alone is incomplete - skill without interest burns out, passion without demand stays a hobby, demand without engagement becomes a grind. The intersection is where you want to build. And the important word there is "build" - you don't always start in the intersection. You navigate toward it. Which requires knowing what's in all three circles.</div>
+	    </section>
+
+    <section class="slide activity" data-slide="46">
+      <div class="orb" style="--size:560px; --x:62%; --y:52%; --color:#ffd9a0; --opacity:0.22; --blur:132px; --duration:27s;"></div>
+      <div class="orb" style="--size:360px; --x:-6%; --y:-8%; --color:#ffb8a8; --opacity:0.2; --blur:96px; --duration:34s;"></div>
+      <div class="content" style="justify-content:center;">
+        <div class="label-line reveal">
+          <span class="glass-pill">Activity - 6 min 🖊️</span>
+        </div>
+        <h2 class="display-md reveal">Your turn: map your own intersection.</h2>
+        <p class="context-copy reveal">Label each circle. Find your intersection. What's missing from where you are now? Share with a partner.</p>
+        <div class="split-2 reveal" style="align-items:center;">
+          <div class="venn-wrap glass-card">
+            <svg viewBox="0 0 1200 500" xmlns="http://www.w3.org/2000/svg" fill="none">
+              <circle cx="260" cy="300" r="135" stroke="#B48F6B" stroke-width="3" fill="rgba(255,255,255,0.30)" />
+              <circle cx="480" cy="300" r="135" stroke="#B48F6B" stroke-width="3" fill="rgba(255,255,255,0.30)" />
+              <circle cx="370" cy="200" r="135" stroke="#B48F6B" stroke-width="3" fill="rgba(255,255,255,0.30)" />
+            </svg>
+          </div>
+          <!-- <div class="glass-card rule-card">
+            <p class="body" style="font-weight:600; color:#694838;">Label each circle. Find your intersection. What's missing from where you are now? Share with a partner.</p>
+          </div> -->
+        </div>
+      </div>
+      <div class="speaker-note">This is the most important activity we'll do today. Take two minutes to write in each circle - things you're actually good at, not just things that look good. Things you actually love, not things you think you should love. And what you know the market currently wants. Then try to find the intersection. Where are two circles overlapping but not the third? That gap tells you something. Share what you find with a partner - three minutes for that. [let it run, then debrief with one or two shares]</div>
+    </section>
+
+    <section class="slide" data-slide="47">
+      <div class="orb" style="--size:470px; --x:72%; --y:-10%; --color:#a8f0d8; --opacity:0.14; --blur:114px; --duration:31s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">Every assignment can serve three career outcomes.</h2>
+        <p class="context-copy reveal">You are already doing the work; the leverage comes from packaging it well.</p>
+        <div class="split-3 reveal">
+          <div class="glass-card"><p class="body">📁 Portfolio piece</p></div>
+          <div class="glass-card"><p class="body">🏆 Competition entry</p></div>
+          <div class="glass-card"><p class="body">🔗 LinkedIn artifact</p></div>
+        </div>
+      </div>
+      <div class="speaker-note">The business report you're writing for this class? That is also a writing sample. That is also something you can put in a portfolio. That is also something you can post about on LinkedIn with context. You're already doing the work - the only question is whether you're extracting the full value from it. Start thinking about your assignments as dual-purpose. Satisfy the course requirement AND build an artifact that you own.</div>
+    </section>
+
+    <section class="slide" data-slide="48" style="background: radial-gradient(circle at 22% 20%, rgba(184,169,255,0.22), transparent 54%), radial-gradient(circle at 82% 74%, rgba(255,181,160,0.2), transparent 52%), linear-gradient(146deg,#fbf9ff,#fff8f5);">
+      <div class="orb" style="--size:500px; --x:-10%; --y:52%; --color:#b8a9ff; --opacity:0.21; --blur:126px; --duration:29s;"></div>
+      <div class="orb" style="--size:430px; --x:72%; --y:-10%; --color:#ffb5a0; --opacity:0.2; --blur:108px; --duration:35s;"></div>
+      <div class="content" style="justify-content:center;">
+        <span class="glass-pill thread-pill reveal">Compound</span>
+        <p class="kicker reveal">Execution Plan</p>
+        <h2 class="display-md reveal">What this could look like</h2>
+        <p class="context-copy reveal">If the story is useful, it should be visible in your calendar by tonight.</p>
+        <div class="split-3 reveal">
+          <div class="glass-card">
+            <p class="kicker">Monthly</p>
+            <ul class="bullet-list">
+              <li>🏁 Join one competition</li>
+              <li>☕ Book one coffee chat</li>
+              <li>🧭 Review your direction</li>
+            </ul>
+          </div>
+          <div class="glass-card">
+            <p class="kicker">Weekly</p>
+            <ul class="bullet-list">
+              <li>✍️ Improve one communication artifact</li>
+              <li>📬 Send one outreach message</li>
+              <li>🧠 Track one energy signal</li>
+            </ul>
+          </div>
+          <div class="glass-card warm-card">
+            <p class="kicker">By semester end</p>
+            <ul class="bullet-list">
+              <li>📁 Portfolio-ready artifacts</li>
+              <li>🌐 Broader exposure map</li>
+              <li>✅ Better optionality</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">Before closing, I want this to convert into a plan. If you leave with a clear monthly and weekly rhythm, the rest of this talk becomes useful instead of inspirational.</div>
+    </section>
+
+    <section class="slide" data-slide="49">
+      <div class="orb" style="--size:540px; --x:64%; --y:54%; --color:#c4b5ff; --opacity:0.17; --blur:130px; --duration:32s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h2 class="display reveal">Try one competition each month.</h2>
+        <p class="pull-quote reveal" style="font-size:clamp(34px,4.8vw,54px);">For compounding exposure.</p>
+        <p class="context-copy reveal" style="text-align:center;">Each attempt improves execution, confidence, and visibility. 🏆</p>
+      </div>
+      <div class="speaker-note">Here's one of the most asymmetric things you can do in university: enter competitions. Case competitions, hackathons, design challenges, business plan competitions - whatever is adjacent to your interests. Not because you'll win. Because each entry is a rep. You get better at pitching, at building under pressure, at working with people you just met. You get exposure to judges who might remember your name. You get a thing to talk about in interviews. One per month is achievable and the compounding effect over four years is significant.</div>
+    </section>
+
+    <section class="slide" data-slide="50">
+      <div class="orb" style="--size:450px; --x:-10%; --y:56%; --color:#a8f0d8; --opacity:0.15; --blur:108px; --duration:28s;"></div>
+      <div class="content" style="justify-content:center; max-width:980px;">
+        <h2 class="display-md reveal">If you're unsure, run small experiments. 🧪</h2>
+        <p class="context-copy reveal">Clarity grows from evidence, not from waiting for certainty.</p>
+        <div class="pill-wrap reveal" style="display:grid; gap:12px;">
+          <span class="glass-pill" style="font-size:15px;">Try 3 clubs</span>
+          <span class="glass-pill" style="font-size:15px;">Do 2 competitions</span>
+          <span class="glass-pill" style="font-size:15px;">Have 5 coffee chats with people in roles you're curious about</span>
+        </div>
+      </div>
+      <div class="speaker-note">I want to speak directly to the people in this room who genuinely don't know what they want to do. That is completely valid. You are not behind. You are in a discovery phase, which is appropriate for where you are. The move is not to manufacture clarity you don't have yet - the move is to run experiments. Clubs, competitions, coffee chats. Not to find "the answer" but to collect data on what energizes you versus what drains you. Clarity is earned through action, not granted through reflection.</div>
+    </section>
+
+    <section class="slide" data-slide="51">
+      <div class="orb" style="--size:500px; --x:70%; --y:-12%; --color:#a8dcff; --opacity:0.16; --blur:120px; --duration:33s;"></div>
+      <div class="content centered" style="max-width:900px;">
+        <div class="glass-card reveal" style="text-align:center;">
+          <h2 class="display-md" style="font-size:clamp(46px,6vw,68px);">See what makes you feel...</h2>
+          <p class="pull-quote" style="font-size:clamp(30px,4.5vw,48px);">Alive? Energized? Drained?.</p>
+          <p class="context-copy" style="text-align:center; margin-top:4px;">That's signal.</p>
+        </div>
+      </div>
+      <div class="speaker-note">Here's the specific thing to track: not what looks impressive, not what your parents think is a good path, not what your highest-achieving peers are doing - what energizes you. When you leave a meeting or a class or a project and you feel more alive than when you went in, that's signal. When you feel depleted, that's also signal. Collect those data points. Over time, a pattern emerges.</div>
+    </section>
+
+    <section class="slide activity" data-slide="52">
+      <div class="orb" style="--size:560px; --x:62%; --y:-6%; --color:#ffd9a0; --opacity:0.22; --blur:134px; --duration:29s;"></div>
+      <div class="orb" style="--size:360px; --x:-8%; --y:64%; --color:#ffb8a8; --opacity:0.2; --blur:96px; --duration:34s;"></div>
+      <div class="content" style="justify-content:center; max-width:1020px;">
+        <span class="glass-pill reveal">Activity - 5 min 🔍</span>
+        <h2 class="display-md reveal">Find the reason behind the reason.</h2>
+        <p class="context-copy reveal">Push past your first answer. The deeper answers reveal better strategy.</p>
+        <div class="blank-chain reveal">
+          <div class="chain-row"><div class="chain-link">Why do you want that?</div><div class="glass-card rule-card" style="min-height:90px;"></div></div>
+          <div class="chain-row"><div class="chain-link">Why?</div><div class="glass-card rule-card" style="min-height:90px;"></div></div>
+          <div class="chain-row"><div class="chain-link">Why?</div><div class="glass-card rule-card" style="min-height:90px;"></div></div>
+          <div class="chain-row"><div class="chain-link">Why?</div><div class="glass-card rule-card" style="min-height:90px;"></div></div>
+          <div class="chain-row"><div class="chain-link">Why?</div><div class="glass-card rule-card" style="min-height:90px;"></div></div>
+        </div>
+      </div>
+      <div class="speaker-note">Okay. This one is for everyone - especially the people who said they know exactly what they want. Five Whys is a framework from product development that works equally well for personal strategy. You name the thing you want - a specific role, a specific outcome, a specific life - and then you ask why five times in a row. Each answer surfaces a deeper assumption. The goal is to get to the root, not stay on the surface. Take five minutes. Write it out. And push past the first answer - that's the one you've rehearsed. The good stuff is in the third or fourth why. [let it run] "Would anyone share where they got to? Especially if you found something surprising."</div>
+    </section>
+
+    <section class="slide" data-slide="53" style="background:linear-gradient(145deg,#fafbff,#fff9f2);">
+      <div class="orb" style="--size:460px; --x:74%; --y:56%; --color:#ffd9a0; --opacity:0.18; --blur:118px; --duration:27s;"></div>
+      <div class="content" style="justify-content:center;">
+        <div class="split-2 reveal">
+          <div class="glass-card" style="background:rgba(245,245,250,0.72);">
+            <p class="body" style="font-size:clamp(26px,3.3vw,40px); color:#5f5c73;">Because you have time, you can take things slow.</p>
+          </div>
+          <div class="glass-card" style="box-shadow:0 10px 44px rgba(255,194,118,0.24), inset 0 1px 0 rgba(255,255,255,0.9);">
+            <p class="body" style="font-size:clamp(26px,3.3vw,40px); color:#694736;">Because you have time, you can do so much.</p>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">Two very different readings of the same sentence. The first one is the passive version - time as permission to defer. The second one is the active version - time as resource. I want you to hold the second one. You have more time and more optionality than you will have at almost any future point. That is not an invitation to coast. It is an invitation to compound.</div>
+    </section>
+
+    <section class="slide" data-slide="54">
+      <div class="orb" style="--size:500px; --x:-10%; --y:-10%; --color:#a8dcff; --opacity:0.15; --blur:126px; --duration:31s;"></div>
+      <div class="content" style="justify-content:center;">
+        <h2 class="display-md reveal">This is where small, consistent choices compound.</h2>
+        <p class="context-copy reveal">Early reps feel small, but they produce nonlinear career options later.</p>
+        <div class="glass-card curve-wrap reveal">
+          <svg viewBox="0 0 980 440" xmlns="http://www.w3.org/2000/svg" fill="none">
+            <line x1="120" y1="340" x2="860" y2="340" stroke="#6d648f" stroke-width="3" />
+            <line x1="120" y1="340" x2="120" y2="80" stroke="#6d648f" stroke-width="3" />
+            <path d="M140 328C260 324 350 322 438 310C532 298 632 255 760 128" stroke="#ffb77f" stroke-width="6" stroke-linecap="round" fill="none" />
+            <circle cx="588" cy="275" r="11" fill="#ffd9a0" />
+            <text x="604" y="276" fill="#6d4f39" font-family="Plus Jakarta Sans" font-size="20" font-weight="700">This is where small, consistent choices compound.</text>
+            <text x="160" y="374" fill="#3a5689" font-family="Plus Jakarta Sans" font-size="20">Year 1</text>
+            <text x="360" y="374" fill="#3a5689" font-family="Plus Jakarta Sans" font-size="20">Year 2</text>
+            <text x="560" y="374" fill="#3a5689" font-family="Plus Jakarta Sans" font-size="20">Year 3</text>
+            <text x="760" y="374" fill="#3a5689" font-family="Plus Jakarta Sans" font-size="20">Year 4</text>
+          </svg>
+        </div>
+      </div>
+      <div class="speaker-note">This is what agency looks like over time. Year 1 it doesn't feel like much. You applied to one more thing than you otherwise would have. You reached out to one recruiter. You entered one competition. Each of those feels small. But they are building infrastructure. And by the time you're in Year 3 or Year 4, that infrastructure is what separates the people who are scrambling from the people who have options. The curve is not linear. Which means small early investments are worth disproportionately more than large late ones.</div>
+    </section>
+
+	    <section class="slide activity" data-slide="55">
+      <div class="orb" style="--size:540px; --x:64%; --y:54%; --color:#ffd9a0; --opacity:0.22; --blur:132px; --duration:30s;"></div>
+      <div class="orb" style="--size:360px; --x:-8%; --y:-6%; --color:#ffb8a8; --opacity:0.2; --blur:96px; --duration:35s;"></div>
+	      <div class="content" style="justify-content:center; max-width:980px;">
+	        <span class="glass-pill reveal">Reflect - 2 min ✍️</span>
+	        <h2 class="display-md reveal">If you acted with more agency this semester, what would change first?</h2>
+	        <p class="context-copy reveal">Name one behavior you can start this week and repeat consistently.</p>
+	        <div class="glass-card rule-card reveal"></div>
+	        <span class="glass-pill qa-cue reveal">🙋 Press H for share prompts</span>
+	        <div class="glass-card qa-hidden">
+	          <ul class="bullet-list">
+	            <li>Invite 2 volunteers to share one specific weekly action</li>
+	            <li>Ask each person to include a start date</li>
+	            <li>Close with: "Small repeatable moves beat big one-time goals"</li>
+	          </ul>
+	        </div>
+	      </div>
+      <div class="speaker-note">This is the most important question of the day. And I want you to answer it in writing, not just in your head. Because the voice in your head will give you the comfortable answer. Writing makes it real. Two minutes. And I mean it - just sit with it. [hold the silence, don't fill it]</div>
+    </section>
+
+    <section class="slide" data-slide="56">
+      <div class="orb" style="--size:500px; --x:72%; --y:-10%; --color:#c4b5ff; --opacity:0.15; --blur:124px; --duration:30s;"></div>
+      <div class="content" style="justify-content:center; max-width:900px;">
+        <div class="glass-card takeaway-card reveal">
+          <div class="takeaway-num">01</div>
+          <h2 class="display-md" style="font-size:clamp(42px,5.2vw,60px);">Communication is leverage.</h2>
+          <p class="body">It creates access before you're qualified.</p>
+          <ul class="bullet-list">
+            <li>Write clearly</li>
+            <li>Pitch with structure</li>
+            <li>Present with confidence</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">The ability to structure an argument, pitch clearly, and present with confidence will open doors that credentials alone won't. Take this course seriously in that frame.</div>
+    </section>
+
+    <section class="slide" data-slide="57" style="background:linear-gradient(142deg,#f9fbff,#f7fff9);">
+      <div class="orb" style="--size:430px; --x:-10%; --y:60%; --color:#a8f0d8; --opacity:0.16; --blur:112px; --duration:28s;"></div>
+      <div class="content" style="justify-content:center; max-width:960px;">
+        <div class="split-2 reveal" style="align-items:center;">
+          <div class="takeaway-num" style="width:110px; height:110px; border-radius:26px; font-size:34px;">02</div>
+          <div class="glass-card">
+            <h2 class="display-md" style="font-size:clamp(38px,5vw,56px);">Expand your map before you narrow your path.</h2>
+            <p class="body">Exposure limits the dreams you know are possible.</p>
+            <ul class="bullet-list">
+              <li>Research roles before recruiting season</li>
+              <li>Talk to people 3-5 years ahead</li>
+              <li>Collect options before committing early</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">Research, coffee chats, competitions - these aren't extras. They are how you learn that things are possible that you didn't know were possible. Make the map bigger before you decide which route to take.</div>
+    </section>
+
+    <section class="slide" data-slide="58" style="background:linear-gradient(146deg,#fffaf6,#f8fbff);">
+      <div class="orb" style="--size:470px; --x:68%; --y:58%; --color:#ffb8a8; --opacity:0.17; --blur:120px; --duration:33s;"></div>
+      <div class="content" style="justify-content:center; max-width:980px;">
+        <div class="glass-card reveal" style="display:grid; grid-template-columns:auto 1fr; gap:24px; align-items:center;">
+          <div class="takeaway-num" style="background:rgba(255,255,255,0.78);">03</div>
+          <div>
+            <h2 class="display-md" style="font-size:clamp(38px,5vw,56px); margin-bottom:8px;">Make your funnel wide. Don't self-reject.</h2>
+            <p class="body">Apply. Let them decide.</p>
+            <ul class="bullet-list">
+              <li>Apply to stretch opportunities</li>
+              <li>Send outreach even when uncertain</li>
+              <li>Treat no-response as normal, not personal</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="speaker-note">The admissions decision is not yours to make in advance. Apply to the stretch. Reach out to the person who might ignore you. Your job at this stage is volume and quality, not pre-selection.</div>
+    </section>
+
+    <section class="slide" data-slide="59" style="background:linear-gradient(145deg,#f8f9ff,#f8fbff);">
+      <div class="orb" style="--size:510px; --x:-12%; --y:-8%; --color:#a8dcff; --opacity:0.15; --blur:126px; --duration:30s;"></div>
+      <div class="content" style="justify-content:center; max-width:980px;">
+        <div class="glass-card reveal" style="display:grid; gap:18px;">
+          <div style="display:flex; align-items:center; gap:16px;">
+            <div class="takeaway-num">04</div>
+            <h2 class="display-md" style="font-size:clamp(38px,5vw,56px);">Agency compounds.</h2>
+          </div>
+          <p class="body">Small designed actions in Year 1 are worth exponentially more than the same actions in Year 4.</p>
+          <ul class="bullet-list">
+            <li>Start before you feel late</li>
+            <li>Be consistent before you are intense</li>
+            <li>Design systems, not one-off sprints</li>
+          </ul>
+        </div>
+      </div>
+      <div class="speaker-note">You have time. Use it actively, not as a reason to defer. The curve starts now.</div>
+    </section>
+
+    <section class="slide dark cinematic" data-slide="60">
+      <div class="orb" style="--size:580px; --x:-12%; --y:58%; --color:#c4b5ff; --opacity:0.27; --dark-opacity:0.27; --blur:136px; --duration:30s;"></div>
+      <div class="orb" style="--size:460px; --x:72%; --y:-12%; --color:#ffb8a8; --opacity:0.22; --dark-opacity:0.24; --blur:114px; --duration:35s;"></div>
+      <div class="content centered" style="max-width:980px;">
+        <h2 class="display reveal" style="font-size:clamp(56px,7.2vw,86px);">Dreams give direction.</h2>
+        <h3 class="display-md reveal" style="font-size:clamp(36px,5.2vw,62px); margin:0; color:rgba(255,255,255,0.9);">Strategy builds leverage.</h3>
+        <p class="pull-quote reveal" style="font-size:clamp(30px,4.4vw,48px); color:rgba(255,255,255,0.8);">Agency compounds.</p>
+      </div>
+      <div class="speaker-note">Read these three lines. Then stop talking. Put the clicker down. If there's a moment of silence and someone starts clapping, let them. If it's quiet, let it be quiet. The last thing this talk needs is a summary of what you just said. Let the words land and let them go.</div>
+    </section>
+  </div>
+
+  <div id="counter">1 / 60</div>
+
+  <div id="notesDrawer" aria-hidden="true">
+    <div class="notes-head">
+      <span>Speaker Notes</span>
+      <span>Press N to close</span>
+    </div>
+    <pre id="notesText" class="no-select"></pre>
+  </div>
+
+  <div id="helpModal" aria-hidden="true">
+    <div class="legend-card">
+      <h3>Keyboard Shortcuts</h3>
+			      <ul>
+			        <li><strong>← / →</strong><span>Previous / Next slide</span></li>
+			        <li><strong>Click</strong><span>Left half = back, Right half = forward</span></li>
+			        <li><strong>Mouse Move</strong><span>Subtle aurora/parallax response</span></li>
+			        <li><strong>Counter</strong><span>Open right-side slide navigator</span></li>
+			        <li><strong>N</strong><span>Toggle speaker notes drawer</span></li>
+		        <li><strong>H</strong><span>Reveal / hide answer blocks on question slides</span></li>
+		        <li><strong>?</strong><span>Open this shortcut legend</span></li>
+	        <li><strong>Esc</strong><span>Close legend and notes drawer</span></li>
+	      </ul>
+    </div>
+  </div>
+
+  <div id="jumpPanel" aria-hidden="true">
+    <div class="jump-card glass-card">
+      <div class="jump-head">
+        <h3>Jump To Slide</h3>
+        <button id="jumpClose" class="jump-close" type="button">Close</button>
+      </div>
+      <p class="jump-hint">Scroll the full deck, verify titles quickly, and jump to any slide.</p>
+      <div id="jumpList" class="jump-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const counter = document.getElementById('counter');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const notesText = document.getElementById('notesText');
+      const helpModal = document.getElementById('helpModal');
+      const jumpPanel = document.getElementById('jumpPanel');
+      const jumpList = document.getElementById('jumpList');
+      const jumpClose = document.getElementById('jumpClose');
+      const deck = document.getElementById('deck');
+      const allOrbs = Array.from(document.querySelectorAll('.orb'));
+      const ambientOrbs = Array.from(document.querySelectorAll('.ambient-orb'));
+      const tiltCards = Array.from(document.querySelectorAll('.glass-card')).filter((card) => !card.classList.contains('rule-card') && !card.closest('#jumpPanel'));
+      const canHover = window.matchMedia('(hover: hover)').matches;
+      const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let currentIndex = 0;
+      let transitioning = false;
+
+      let pointerTargetX = 50;
+      let pointerTargetY = 50;
+      let pointerSmoothX = 50;
+      let pointerSmoothY = 50;
+
+      function startInteractiveMotion() {
+        if (motionReduced) {
+          return;
+        }
+
+        function tick() {
+          pointerSmoothX += (pointerTargetX - pointerSmoothX) * 0.08;
+          pointerSmoothY += (pointerTargetY - pointerSmoothY) * 0.08;
+
+          deck.style.setProperty('--mx', `${pointerSmoothX.toFixed(2)}%`);
+          deck.style.setProperty('--my', `${pointerSmoothY.toFixed(2)}%`);
+
+          const dx = (pointerSmoothX - 50) / 50;
+          const dy = (pointerSmoothY - 50) / 50;
+
+          allOrbs.forEach((orb, index) => {
+            const px = dx * (8 + (index % 5) * 2.5);
+            const py = dy * (7 + (index % 4) * 2.2);
+            orb.style.setProperty('--mxp', `${px.toFixed(2)}px`);
+            orb.style.setProperty('--myp', `${py.toFixed(2)}px`);
+          });
+
+          ambientOrbs.forEach((orb, index) => {
+            const ax = dx * (18 + index * 7);
+            const ay = dy * (14 + index * 6);
+            orb.style.setProperty('--amx', `${ax.toFixed(2)}px`);
+            orb.style.setProperty('--amy', `${ay.toFixed(2)}px`);
+          });
+
+          requestAnimationFrame(tick);
+        }
+
+        requestAnimationFrame(tick);
+
+        window.addEventListener('pointermove', (event) => {
+          pointerTargetX = (event.clientX / window.innerWidth) * 100;
+          pointerTargetY = (event.clientY / window.innerHeight) * 100;
+        }, { passive: true });
+
+        window.addEventListener('pointerout', (event) => {
+          if (!event.relatedTarget) {
+            pointerTargetX = 50;
+            pointerTargetY = 50;
+          }
+        });
+
+        window.addEventListener('blur', () => {
+          pointerTargetX = 50;
+          pointerTargetY = 50;
+        });
+      }
+
+      function bindCardTilt() {
+        if (!canHover || motionReduced) {
+          return;
+        }
+
+        tiltCards.forEach((card) => {
+          card.addEventListener('pointermove', (event) => {
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - 0.5;
+            const y = (event.clientY - rect.top) / rect.height - 0.5;
+            card.style.setProperty('--card-rx', `${(-y * 5).toFixed(2)}deg`);
+            card.style.setProperty('--card-ry', `${(x * 6).toFixed(2)}deg`);
+          });
+
+          card.addEventListener('pointerleave', () => {
+            card.style.setProperty('--card-rx', '0deg');
+            card.style.setProperty('--card-ry', '0deg');
+          });
+        });
+      }
+
+      function cleanTitle(text) {
+        return (text || '').replace(/\s+/g, ' ').trim();
+      }
+
+      function truncate(text, max = 92) {
+        return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+      }
+
+      function extractSlideTitle(slide, index) {
+        const heading = slide.querySelector('.display, .display-md, .pull-quote');
+        const kicker = slide.querySelector('.kicker');
+        const fallback = slide.querySelector('.body, .context-copy');
+        const raw = heading ? heading.textContent : kicker ? kicker.textContent : fallback ? fallback.textContent : `Slide ${index + 1}`;
+        return truncate(cleanTitle(raw));
+      }
+
+      function buildJumpList() {
+        jumpList.innerHTML = '';
+
+        slides.forEach((slide, index) => {
+          const item = document.createElement('button');
+          item.type = 'button';
+          item.className = 'jump-item';
+          item.dataset.index = String(index);
+          item.innerHTML = `<span class="jump-num">${index + 1} / ${slides.length}</span><span class="jump-title">${extractSlideTitle(slide, index)}</span>`;
+          item.addEventListener('click', (event) => {
+            event.stopPropagation();
+            toggleJump(false);
+            goTo(index);
+          });
+          jumpList.appendChild(item);
+        });
+      }
+
+      function updateJumpActive() {
+        const items = Array.from(jumpList.querySelectorAll('.jump-item'));
+        items.forEach((item) => {
+          const isActive = Number(item.dataset.index) === currentIndex;
+          item.classList.toggle('active', isActive);
+        });
+      }
+
+      function updateCounter() {
+        counter.textContent = `${currentIndex + 1} / ${slides.length}`;
+        updateJumpActive();
+      }
+
+      function updateNotes() {
+        const note = slides[currentIndex].querySelector('.speaker-note');
+        notesText.textContent = note ? note.textContent.trim() : '';
+      }
+
+      function runStagger(slide) {
+        const revealItems = Array.from(slide.querySelectorAll('.reveal'));
+        revealItems.forEach((el, index) => {
+          el.classList.remove('in');
+          el.style.transitionDelay = `${index * 80}ms`;
+        });
+        slide.offsetHeight;
+        revealItems.forEach((el) => el.classList.add('in'));
+      }
+
+	      function goTo(targetIndex) {
+	        if (transitioning || targetIndex === currentIndex || targetIndex < 0 || targetIndex >= slides.length) {
+	          return;
+	        }
+
+        transitioning = true;
+
+	        const outgoing = slides[currentIndex];
+	        const incoming = slides[targetIndex];
+
+	        outgoing.classList.remove('show-answers');
+	        incoming.classList.remove('show-answers');
+
+        incoming.classList.remove('active', 'slide-exit', 'slide-enter-active');
+        incoming.classList.add('slide-enter');
+        incoming.style.zIndex = '2';
+        outgoing.style.zIndex = '3';
+
+        requestAnimationFrame(() => {
+          incoming.classList.add('active');
+          incoming.classList.add('slide-enter-active');
+          outgoing.classList.add('slide-exit');
+        });
+
+        setTimeout(() => {
+          outgoing.classList.remove('active', 'slide-exit');
+          outgoing.style.zIndex = '1';
+          incoming.classList.remove('slide-enter', 'slide-enter-active');
+          incoming.style.zIndex = '2';
+
+          currentIndex = targetIndex;
+          updateCounter();
+          updateNotes();
+          runStagger(incoming);
+          transitioning = false;
+        }, 520);
+      }
+
+      function nextSlide() {
+        goTo(currentIndex + 1);
+      }
+
+      function prevSlide() {
+        goTo(currentIndex - 1);
+      }
+
+      function toggleNotes(force) {
+        const shouldOpen = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+        notesDrawer.classList.toggle('open', shouldOpen);
+        notesDrawer.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+      }
+
+	      function toggleHelp(force) {
+	        const shouldOpen = typeof force === 'boolean' ? force : !helpModal.classList.contains('open');
+	        helpModal.classList.toggle('open', shouldOpen);
+	        helpModal.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+	      }
+
+	      function toggleJump(force) {
+	        const shouldOpen = typeof force === 'boolean' ? force : !jumpPanel.classList.contains('open');
+	        jumpPanel.classList.toggle('open', shouldOpen);
+	        jumpPanel.setAttribute('aria-hidden', shouldOpen ? 'false' : 'true');
+	        document.body.classList.toggle('jump-open', shouldOpen);
+
+	        if (shouldOpen) {
+	          updateJumpActive();
+	          requestAnimationFrame(() => {
+	            const active = jumpList.querySelector('.jump-item.active');
+	            if (active) {
+	              active.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	            }
+	          });
+	        }
+	      }
+
+	      function toggleAnswers(force) {
+	        const slide = slides[currentIndex];
+	        const shouldOpen = typeof force === 'boolean' ? force : !slide.classList.contains('show-answers');
+	        slide.classList.toggle('show-answers', shouldOpen);
+	      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          nextSlide();
+        } else if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          prevSlide();
+	        } else if (event.key === 'n' || event.key === 'N') {
+	          event.preventDefault();
+	          toggleNotes();
+	        } else if (event.key === 'h' || event.key === 'H') {
+	          event.preventDefault();
+	          toggleAnswers();
+	        } else if (event.key === '?') {
+	          event.preventDefault();
+	          toggleHelp(true);
+	        } else if (event.key === 'Escape') {
+	          toggleHelp(false);
+	          toggleNotes(false);
+	          toggleJump(false);
+	          toggleAnswers(false);
+	        }
+	      });
+
+	      document.addEventListener('click', (event) => {
+	        if (helpModal.classList.contains('open')) {
+	          if (!event.target.closest('.legend-card')) {
+	            toggleHelp(false);
+	          }
+	          return;
+	        }
+
+	        if (event.target.closest('#jumpPanel')) {
+	          return;
+	        }
+
+	        if (event.target.closest('#notesDrawer')) {
+	          return;
+	        }
+
+	        if (event.target.closest('.qa-cue')) {
+	          toggleAnswers();
+	          return;
+	        }
+
+        const x = event.clientX;
+        if (x > window.innerWidth / 2) {
+          nextSlide();
+	        } else {
+	          prevSlide();
+	        }
+	      });
+
+	      counter.addEventListener('click', (event) => {
+	        event.stopPropagation();
+	        toggleJump();
+	      });
+
+	      jumpClose.addEventListener('click', (event) => {
+	        event.stopPropagation();
+	        toggleJump(false);
+	      });
+
+	      startInteractiveMotion();
+	      bindCardTilt();
+	      buildJumpList();
+	      updateCounter();
+	      updateNotes();
+	      runStagger(slides[currentIndex]);
+    })();
+  </script>
+</body>
+</html>
