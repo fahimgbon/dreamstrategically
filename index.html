@@ -24,8 +24,6 @@
       --glass-shadow: 0 10px 48px rgba(24, 48, 111, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
       --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
       --jump-pane-width: min(430px, 36vw);
-      --mx: 50%;
-      --my: 50%;
     }
 
     * {
@@ -64,7 +62,7 @@
       position: absolute;
       inset: -30%;
       background:
-        radial-gradient(circle at var(--mx) var(--my), rgba(168, 220, 255, 0.28), rgba(173, 191, 255, 0.18) 24%, rgba(168, 220, 255, 0) 58%),
+        radial-gradient(circle at 38% 30%, rgba(168, 220, 255, 0.28), rgba(173, 191, 255, 0.18) 24%, rgba(168, 220, 255, 0) 58%),
         conic-gradient(from 30deg at 50% 50%, rgba(168, 220, 255, 0.18), rgba(170, 185, 255, 0.14), rgba(255, 226, 173, 0.12), rgba(168, 220, 255, 0.18));
       animation: deckGlow 28s linear infinite;
       filter: blur(70px);
@@ -87,55 +85,6 @@
       animation: deckPulse 32s ease-in-out infinite alternate;
       opacity: 0.8;
     }
-
-    .ambient-layer {
-      position: absolute;
-      inset: -14%;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .ambient-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(130px);
-      mix-blend-mode: screen;
-      opacity: 0.2;
-      will-change: transform, opacity;
-      animation: ambientFloatA var(--duration, 38s) ease-in-out infinite alternate;
-    }
-
-    .ambient-orb.a {
-      width: clamp(380px, 40vw, 760px);
-      height: clamp(380px, 40vw, 760px);
-      left: -12%;
-      top: -8%;
-      background: radial-gradient(circle at 36% 34%, rgba(160, 216, 255, 0.64), rgba(36, 78, 162, 0.42) 42%, rgba(17, 42, 96, 0) 76%);
-      --duration: 44s;
-    }
-
-    .ambient-orb.b {
-      width: clamp(320px, 34vw, 620px);
-      height: clamp(320px, 34vw, 620px);
-      right: -10%;
-      bottom: -20%;
-      background: radial-gradient(circle at 46% 40%, rgba(186, 173, 255, 0.58), rgba(47, 70, 138, 0.36) 48%, rgba(17, 42, 96, 0) 78%);
-      animation-name: ambientFloatB;
-      --duration: 36s;
-    }
-
-    .ambient-orb.c {
-      width: clamp(260px, 28vw, 520px);
-      height: clamp(260px, 28vw, 520px);
-      left: 40%;
-      top: -18%;
-      background: radial-gradient(circle at 50% 44%, rgba(170, 252, 232, 0.44), rgba(69, 119, 186, 0.26) 46%, rgba(16, 46, 104, 0) 80%);
-      animation-name: ambientFloatC;
-      --duration: 40s;
-      opacity: 0.17;
-    }
-
     .slide {
       position: absolute;
       inset: 0;
@@ -238,14 +187,11 @@
       --orb-alpha: var(--opacity, 0.16);
       opacity: var(--orb-alpha);
       filter: blur(var(--blur, 110px)) saturate(1.04);
-      animation:
-        float var(--duration, 30s) ease-in-out infinite alternate,
-        orbPulse var(--pulse, 15s) ease-in-out infinite;
-      animation-delay: var(--delay, 0s), 0s;
+      animation: float var(--duration, 30s) ease-in-out infinite alternate;
+      animation-delay: var(--delay, 0s);
       mix-blend-mode: multiply;
       pointer-events: none;
-      will-change: transform, opacity, filter;
-      transition: transform 240ms ease-out;
+      will-change: transform, opacity;
     }
 
     .slide.dark .orb {
@@ -254,21 +200,10 @@
 
     @keyframes float {
       0% {
-        transform: translate3d(var(--mxp, 0px), calc(var(--myp, 0px) - 18px), 0) scale(1);
+        transform: translate3d(0, -18px, 0) scale(1);
       }
       100% {
-        transform: translate3d(calc(var(--mxp, 0px) + 10px), calc(var(--myp, 0px) + 18px), 0) scale(1.04);
-      }
-    }
-
-    @keyframes orbPulse {
-      0%, 100% {
-        opacity: var(--orb-alpha);
-        filter: blur(var(--blur, 110px)) saturate(1.02);
-      }
-      50% {
-        opacity: calc(var(--orb-alpha) + 0.05);
-        filter: blur(calc(var(--blur, 110px) - 10px)) saturate(1.16);
+        transform: translate3d(10px, 18px, 0) scale(1.04);
       }
     }
 
@@ -310,34 +245,6 @@
         transform: translate3d(18px, 18px, 0) scale(1.08);
       }
     }
-
-    @keyframes ambientFloatA {
-      0% {
-        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 24px), 0) scale(1);
-      }
-      100% {
-        transform: translate3d(calc(var(--amx, 0px) + 26px), calc(var(--amy, 0px) + 22px), 0) scale(1.09);
-      }
-    }
-
-    @keyframes ambientFloatB {
-      0% {
-        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 18px), 0) scale(1);
-      }
-      100% {
-        transform: translate3d(calc(var(--amx, 0px) - 22px), calc(var(--amy, 0px) + 20px), 0) scale(1.07);
-      }
-    }
-
-    @keyframes ambientFloatC {
-      0% {
-        transform: translate3d(var(--amx, 0px), calc(var(--amy, 0px) - 14px), 0) scale(1);
-      }
-      100% {
-        transform: translate3d(calc(var(--amx, 0px) + 18px), calc(var(--amy, 0px) + 16px), 0) scale(1.06);
-      }
-    }
-
     .content {
       position: relative;
       z-index: 2;
@@ -386,8 +293,7 @@
       overflow: hidden;
       isolation: isolate;
       transition: transform 320ms ease, box-shadow 320ms ease, border-color 320ms ease, background 320ms ease;
-      transform-style: preserve-3d;
-      will-change: transform, box-shadow;
+      will-change: transform;
     }
 
     .glass-card::after {
@@ -407,13 +313,13 @@
     }
 
     .glass-card:hover {
-      transform: perspective(1000px) translateY(-6px) scale(1.01) rotateX(var(--card-rx, 0deg)) rotateY(var(--card-ry, 0deg));
+      transform: translateY(-4px) scale(1.008);
       border-color: rgba(255, 255, 255, 0.95);
       box-shadow: 0 16px 56px rgba(29, 57, 128, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.94);
     }
 
     .glass-card:active {
-      transform: perspective(1000px) translateY(-2px) scale(1.004);
+      transform: translateY(-2px) scale(1.003);
     }
 
     .glass-pill {
@@ -432,7 +338,7 @@
     }
 
     .glass-pill:hover {
-      transform: translateY(-2px) scale(1.02);
+      transform: translateY(-1px);
       border-color: rgba(255, 255, 255, 0.94);
       box-shadow: 0 12px 28px rgba(36, 68, 142, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.92);
     }
@@ -749,10 +655,21 @@
 
     .venn-wrap svg,
     .funnel-wrap svg,
-    .curve-wrap svg,
-    .map-wrap svg {
+    .curve-wrap svg {
       width: min(900px, 86vw);
       height: auto;
+    }
+
+    .map-wrap {
+      min-height: clamp(260px, 36vh, 410px);
+    }
+
+    .map-wrap svg {
+      width: min(520px, 100%);
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
     }
 
     .blank-chain {
@@ -824,7 +741,7 @@
     }
 
     #counter:hover {
-      transform: translateY(-2px) scale(1.03);
+      transform: translateY(-1px);
       box-shadow: 0 14px 34px rgba(31, 61, 136, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
@@ -994,7 +911,7 @@
     }
 
     .jump-item:hover {
-      transform: translateY(-2px) scale(1.01);
+      transform: translateY(-1px);
       box-shadow: 0 12px 30px rgba(41, 69, 140, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.92);
       border-color: rgba(193, 208, 255, 0.92);
     }
@@ -1083,16 +1000,6 @@
 
     .qa-cue {
       cursor: pointer;
-      animation: cuePulse 2.9s ease-in-out infinite;
-    }
-
-    @keyframes cuePulse {
-      0%, 100% {
-        box-shadow: 0 8px 20px rgba(19, 42, 102, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      }
-      50% {
-        box-shadow: 0 12px 32px rgba(55, 91, 180, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.94);
-      }
     }
 
     .qa-hidden {
@@ -1255,8 +1162,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       .orb,
-      .ambient-orb,
-      .qa-cue,
       #deck::before,
       #deck::after,
       .glass-card::after {
@@ -1282,11 +1187,6 @@
 </head>
 <body>
   <div id="deck">
-    <div class="ambient-layer" aria-hidden="true">
-      <div class="ambient-orb a"></div>
-      <div class="ambient-orb b"></div>
-      <div class="ambient-orb c"></div>
-    </div>
     <section class="slide dark cinematic active" data-slide="1">
       <div class="orb" style="--size:560px; --x:-14%; --y:65%; --color:#c4b5ff; --opacity:0.26; --blur:130px; --duration:31s; --dark-opacity:0.27;"></div>
       <div class="content centered">
@@ -2064,10 +1964,12 @@
         <p class="context-copy reveal">This is where “most limits are assumed” became practical, not theoretical.</p>
         <div class="split-2 reveal">
           <div class="glass-card map-wrap">
-            <svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" fill="none">
-              <path d="M73 94L178 60L271 74L332 118L352 182L309 242L220 274L132 247L78 186L73 94Z" stroke="#8f84bf" stroke-width="3" fill="rgba(184,169,255,0.10)" />
-              <circle cx="246" cy="182" r="11" fill="#ffb77f" />
-              <text x="260" y="186" fill="#325285" font-family="Plus Jakarta Sans" font-size="18" font-weight="700">Lisbon</text>
+            <svg viewBox="0 0 520 340" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" fill="none" aria-label="Lisbon map marker">
+              <g transform="translate(48 0)">
+                <path d="M73 94L178 60L271 74L332 118L352 182L309 242L220 274L132 247L78 186L73 94Z" stroke="#8f84bf" stroke-width="3" fill="rgba(184,169,255,0.10)" />
+                <circle cx="246" cy="182" r="11" fill="#ffb77f" />
+                <text x="260" y="186" fill="#325285" font-family="Plus Jakarta Sans" font-size="18" font-weight="700">Lisbon</text>
+              </g>
             </svg>
           </div>
           <div class="glass-card">
@@ -2551,7 +2453,6 @@
 			      <ul>
 			        <li><strong>← / →</strong><span>Previous / Next slide</span></li>
 			        <li><strong>Click</strong><span>Left half = back, Right half = forward</span></li>
-			        <li><strong>Mouse Move</strong><span>Subtle aurora/parallax response</span></li>
 			        <li><strong>Counter</strong><span>Open right-side slide navigator</span></li>
 			        <li><strong>N</strong><span>Toggle speaker notes drawer</span></li>
 		        <li><strong>H</strong><span>Reveal / hide answer blocks on question slides</span></li>
@@ -2582,94 +2483,9 @@
       const jumpPanel = document.getElementById('jumpPanel');
       const jumpList = document.getElementById('jumpList');
       const jumpClose = document.getElementById('jumpClose');
-      const deck = document.getElementById('deck');
-      const allOrbs = Array.from(document.querySelectorAll('.orb'));
-      const ambientOrbs = Array.from(document.querySelectorAll('.ambient-orb'));
-      const tiltCards = Array.from(document.querySelectorAll('.glass-card')).filter((card) => !card.classList.contains('rule-card') && !card.closest('#jumpPanel'));
-      const canHover = window.matchMedia('(hover: hover)').matches;
-      const motionReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let currentIndex = 0;
       let transitioning = false;
-
-      let pointerTargetX = 50;
-      let pointerTargetY = 50;
-      let pointerSmoothX = 50;
-      let pointerSmoothY = 50;
-
-      function startInteractiveMotion() {
-        if (motionReduced) {
-          return;
-        }
-
-        function tick() {
-          pointerSmoothX += (pointerTargetX - pointerSmoothX) * 0.08;
-          pointerSmoothY += (pointerTargetY - pointerSmoothY) * 0.08;
-
-          deck.style.setProperty('--mx', `${pointerSmoothX.toFixed(2)}%`);
-          deck.style.setProperty('--my', `${pointerSmoothY.toFixed(2)}%`);
-
-          const dx = (pointerSmoothX - 50) / 50;
-          const dy = (pointerSmoothY - 50) / 50;
-
-          allOrbs.forEach((orb, index) => {
-            const px = dx * (8 + (index % 5) * 2.5);
-            const py = dy * (7 + (index % 4) * 2.2);
-            orb.style.setProperty('--mxp', `${px.toFixed(2)}px`);
-            orb.style.setProperty('--myp', `${py.toFixed(2)}px`);
-          });
-
-          ambientOrbs.forEach((orb, index) => {
-            const ax = dx * (18 + index * 7);
-            const ay = dy * (14 + index * 6);
-            orb.style.setProperty('--amx', `${ax.toFixed(2)}px`);
-            orb.style.setProperty('--amy', `${ay.toFixed(2)}px`);
-          });
-
-          requestAnimationFrame(tick);
-        }
-
-        requestAnimationFrame(tick);
-
-        window.addEventListener('pointermove', (event) => {
-          pointerTargetX = (event.clientX / window.innerWidth) * 100;
-          pointerTargetY = (event.clientY / window.innerHeight) * 100;
-        }, { passive: true });
-
-        window.addEventListener('pointerout', (event) => {
-          if (!event.relatedTarget) {
-            pointerTargetX = 50;
-            pointerTargetY = 50;
-          }
-        });
-
-        window.addEventListener('blur', () => {
-          pointerTargetX = 50;
-          pointerTargetY = 50;
-        });
-      }
-
-      function bindCardTilt() {
-        if (!canHover || motionReduced) {
-          return;
-        }
-
-        tiltCards.forEach((card) => {
-          card.addEventListener('pointermove', (event) => {
-            const rect = card.getBoundingClientRect();
-            const x = (event.clientX - rect.left) / rect.width - 0.5;
-            const y = (event.clientY - rect.top) / rect.height - 0.5;
-            card.style.setProperty('--card-rx', `${(-y * 5).toFixed(2)}deg`);
-            card.style.setProperty('--card-ry', `${(x * 6).toFixed(2)}deg`);
-          });
-
-          card.addEventListener('pointerleave', () => {
-            card.style.setProperty('--card-rx', '0deg');
-            card.style.setProperty('--card-ry', '0deg');
-          });
-        });
-      }
-
       function cleanTitle(text) {
         return (text || '').replace(/\s+/g, ' ').trim();
       }
@@ -2875,9 +2691,6 @@
 	        event.stopPropagation();
 	        toggleJump(false);
 	      });
-
-	      startInteractiveMotion();
-	      bindCardTilt();
 	      buildJumpList();
 	      updateCounter();
 	      updateNotes();
